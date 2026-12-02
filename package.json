@@ -1,0 +1,15 @@
+{
+  "name": "bluecat",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A personal 3D globe for recording your understanding of the world",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

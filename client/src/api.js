@@ -1,0 +1,33 @@
+async function request(url, options) {
+  const res = await fetch(url, options);
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+function toFormData(fields, files) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(fields)) if (v != null) fd.append(k, v);
+  for (const f of files) fd.append('files', f);
+  return fd;
+}
+
+export const api = {
+  summary: () => request('/api/summary'),
+  entriesFor: (country) => request(`/api/entries?country=${encodeURIComponent(country)}`),
+  search: (q) => request(`/api/entries?q=${encodeURIComponent(q)}`),
+  create: (fields, files) => request('/api/entries', { method: 'POST', body: toFormData(fields, files) }),
+  update: (id, fields, files) => request(`/api/entries/${id}`, { method: 'PUT', body: toFormData(fields, files) }),
+  remove: (id) => request(`/api/entries/${id}`, { method: 'DELETE' }),
+  removeMedia: (id) => request(`/api/media/${id}`, { method: 'DELETE' }),
+};
+
+export const CATEGORIES = [
+  { id: 'city', label: 'City', icon: '🏙️' },
+  { id: 'culture', label: 'Culture', icon: '🎭' },
+  { id: 'nation', label: 'Nation', icon: '🏛️' },
+  { id: 'language', label: 'Language', icon: '🗣️' },
+  { id: 'general', label: 'General', icon: '📝' },
+];
+export const categoryOf = (id) => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[4];

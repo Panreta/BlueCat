@@ -1,0 +1,51 @@
+# BlueCat 🌍
+
+A personal 3D globe for recording your understanding of the world. Click a country, write down what you learned about its **cities, culture, nation and language**, and attach **photos, videos and files**. Countries you've written about light up on the globe; places you pin show up as markers.
+
+## Run it
+
+Requires Node.js 22.13+ (uses the built-in `node:sqlite`).
+
+```bash
+npm install
+npm run dev          # API on :4000, UI on http://localhost:5173
+```
+
+Production (single port):
+
+```bash
+npm run build
+npm start            # http://localhost:4000
+```
+
+## Using it
+
+- **Click a country** on the globe (or in the sidebar) to open its journal.
+- **+ New entry**: pick a category (City / Culture / Nation / Language / General), write notes, add a city and date, and drag in photos, videos or documents.
+- **📍 Pin on globe**: defaults to where you clicked. Use *Move* to pick a new spot, which then shows as a pink marker.
+- **Search** in the sidebar looks through titles, notes, cities and countries.
+
+## Where your data lives
+
+Everything is local, in `data/` (git-ignored):
+
+- `data/bluecat.db`: SQLite database (`entries`, `media` tables)
+- `data/uploads/`: your uploaded files
+
+Back up that folder to keep your journal. Set `BLUECAT_DATA_DIR` to store it elsewhere (e.g. a synced Dropbox/iCloud folder).
+
+## Structure
+
+```
+server/  Express API + SQLite + file uploads (multer)
+client/  React + Vite + react-globe.gl (three.js)
+```
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/summary` | Entry counts per country + pins |
+| GET | `/api/entries?country=X` / `?q=text` | List entries (with media) |
+| POST | `/api/entries` | Create (multipart, `files` field) |
+| PUT | `/api/entries/:id` | Update, optionally add files |
+| DELETE | `/api/entries/:id` | Delete entry and its files |
+| DELETE | `/api/media/:id` | Remove one attachment |
