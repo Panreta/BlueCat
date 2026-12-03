@@ -94,7 +94,6 @@ export default function App() {
         visits={visits}
         visited={visited}
         selected={selected}
-        selectedProvince={selectedProvince}
         onProvinceClick={openProvince}
         selectedCity={selectedCity}
         picking={!!pickHandler}

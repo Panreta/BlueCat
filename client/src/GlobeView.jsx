@@ -18,7 +18,7 @@ const useWindowSize = () => {
 
 
 export default function GlobeView({
-  counts, pins, places, visits, visited, selected, selectedCity, selectedProvince, picking, flyTo,
+  counts, pins, places, visits, visited, selected, selectedCity, picking, flyTo,
   onCountryClick, onCityClick, onProvinceClick, onPick, onPinClick,
 }) {
   const globeRef = useRef();
@@ -111,15 +111,15 @@ export default function GlobeView({
   // Province outlines for the open country sit just above it and take the clicks inside it.
   const polygons = useMemo(() => [...countries, ...provinceShapesFor(selected)], [selected]);
 
+  // Only cities light up when chosen; an open country or province keeps its plain fill.
   const capColor = (f) => {
-    const name = f.properties.name;
-    if (f.properties.province) {
-      if (name === selectedProvince) return 'rgba(255, 196, 77, 0.35)';
-      return f === hovered ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.015)';
-    }
-    if (name === selected) return 'rgba(255, 196, 77, 0.22)';
+    if (f.properties.province) return f === hovered ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.015)';
+    if (f.properties.name === selected) return 'rgba(255, 255, 255, 0.04)';
     return f === hovered ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.04)';
   };
+
+  // Glowing ring around the chosen city.
+  const rings = useMemo(() => labels.filter((c) => c.name === selectedCity), [labels, selectedCity]);
 
   const handleClick = (lat, lng, feat) => {
     if (picking) return onPick({ lat, lng });
@@ -144,7 +144,7 @@ export default function GlobeView({
         polygonStrokeColor={(f) => (f.properties.province ? 'rgba(255, 236, 190, 0.55)' : 'rgba(200, 230, 255, 0.25)')}
         polygonAltitude={(f) => {
           const name = f.properties.name;
-          if (f.properties.province) return name === selectedProvince || f === hovered ? 0.011 : 0.009;
+          if (f.properties.province) return f === hovered ? 0.011 : 0.009;
           if (name === selected) return 0.008;
           return f === hovered ? 0.02 : 0.006;
         }}
@@ -196,6 +196,14 @@ export default function GlobeView({
           }${d.region ? ` · ${escapeHtml(d.region)}` : ''}</div>`
         }
         onLabelClick={(d) => (picking ? onPick({ lat: d.lat, lng: d.lng }) : onCityClick(d.country, d.name))}
+        ringsData={rings}
+        ringLat="lat"
+        ringLng="lng"
+        ringAltitude={0.013}
+        ringColor={() => (t) => `rgba(255, 196, 77, ${1 - t})`}
+        ringMaxRadius={labelScale * 3}
+        ringPropagationSpeed={labelScale * 3}
+        ringRepeatPeriod={1100}
         htmlElementsData={flags}
         htmlLat="lat"
         htmlLng="lng"
