@@ -48,7 +48,7 @@ export default function CitiesSection({
     <section className="cities">
       <div className="section-head">
         <h4>
-          {provinces.length ? 'Provinces & cities' : 'Cities'}{' '}
+          {provinces.length ? `${provinces[0].type === 'State' ? 'States' : 'Provinces'} & cities` : 'Cities'}{' '}
           <span className="muted">{visitedCount}/{cities.length} cities visited</span>
         </h4>
         <div className="seg">

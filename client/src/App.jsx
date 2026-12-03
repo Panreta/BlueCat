@@ -137,7 +137,6 @@ export default function App() {
           country={selected}
           city={selectedCity}
           pins={summary.pins}
-        cityCounts={summary.cityCounts ?? []}
           places={summary.places}
           province={selectedProvince}
           onSelectProvince={openProvince}

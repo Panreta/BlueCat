@@ -195,6 +195,9 @@ button, input, textarea { font: inherit; color: inherit; }
 .panel-body { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; margin-right: -4px; flex: 1; }
 .crumb { border: 0; background: none; color: var(--accent); padding: 0; cursor: pointer; font-size: 13px; }
 .crumb:hover { text-decoration: underline; }
+.scope { margin: 0; font-size: 13px; }
+.link { border: 0; background: none; color: var(--accent); padding: 0; cursor: pointer; font: inherit; }
+.link:hover { text-decoration: underline; }
 .panel-head h2 .local { font-size: 16px; font-weight: 400; color: var(--muted); margin-left: 10px; }
 .panel-head .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .about { margin: 0; line-height: 1.55; color: #d3dceb; font-size: 14px; }

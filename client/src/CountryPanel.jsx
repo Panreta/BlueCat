@@ -20,6 +20,10 @@ export default function CountryPanel({
   const load = () => api.entriesFor(country).then(setEntries).catch((e) => setError(e.message));
   useEffect(() => void load(), [country]);
   useEffect(() => setEditing(null), [cityName]);
+  // Picking a province narrows the diary at the top of the panel; bring it into view.
+  useEffect(() => {
+    if (province) bodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [province]);
 
   useEffect(() => {
     if (!focusEntryId || !entries) return;
@@ -48,7 +52,14 @@ export default function CountryPanel({
     onChanged();
   };
 
-  const scoped = city ? entries?.filter((e) => cityMatches(city, e.city)) : entries;
+  // A clicked province narrows the diary to notes about its cities.
+  const provinceCities = !city && province ? cities.filter((c) => c.region === province) : null;
+  const scoped = city
+    ? entries?.filter((e) => cityMatches(city, e.city))
+    : provinceCities
+      ? entries?.filter((e) => provinceCities.some((c) => cityMatches(c, e.city)))
+      : entries;
+  const scopeName = city?.name ?? province ?? displayName(country);
   const countsBy = Object.fromEntries(CATEGORIES.map((c) => [c.id, 0]));
   scoped?.forEach((e) => countsBy[e.category]++);
   const shown = scoped?.filter((e) => filter === 'all' || e.category === filter) ?? [];
@@ -126,28 +137,17 @@ export default function CountryPanel({
           </button>
         )}
 
-        {!city && !editing && (
-          <CitiesSection
-            country={country}
-            cities={cities}
-            province={province}
-            beenCity={beenCity}
-            notesIn={notesIn}
-            visitedCount={vs.visitedCities.length}
-            onSelectCity={onSelectCity}
-            onSelectProvince={onSelectProvince}
-            requestPick={requestPick}
-            onAdded={async (name) => {
-              await onChanged();
-              onSelectCity(name);
-            }}
-          />
-        )}
 
         {editing ? (
           form
         ) : (
           <>
+            {provinceCities && (
+              <p className="scope muted">
+                Notes in <b>{province}</b> ·{' '}
+                <button className="link" onClick={() => onSelectProvince(null)}>show all of {displayName(country)}</button>
+              </p>
+            )}
             <nav className="tabs">
               <button className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all')}>
                 All <span>{scoped?.length ?? 0}</span>
@@ -170,7 +170,7 @@ export default function CountryPanel({
               {entries === null && <p className="muted">Loading…</p>}
               {entries && shown.length === 0 && (
                 <div className="empty">
-                  <p>Nothing recorded {filter === 'all' ? `about ${city?.name ?? displayName(country)}` : `in ${categoryOf(filter).label}`} yet.</p>
+                  <p>Nothing recorded {filter === 'all' ? `about ${scopeName}` : `in ${categoryOf(filter).label}`} yet.</p>
                   <p className="muted">
                     {city
                       ? 'What stood out about this city: streets, food, people, the way they talk?'
@@ -199,6 +199,24 @@ export default function CountryPanel({
               ))}
             </div>
           </>
+        )}
+
+        {!city && !editing && (
+          <CitiesSection
+            country={country}
+            cities={cities}
+            province={province}
+            beenCity={beenCity}
+            notesIn={notesIn}
+            visitedCount={vs.visitedCities.length}
+            onSelectCity={onSelectCity}
+            onSelectProvince={onSelectProvince}
+            requestPick={requestPick}
+            onAdded={async (name) => {
+              await onChanged();
+              onSelectCity(name);
+            }}
+          />
         )}
       </div>
     </section>
