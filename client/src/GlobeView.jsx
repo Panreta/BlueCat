@@ -147,8 +147,18 @@ export default function GlobeView({
       return f === hovered ? 'rgba(255, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.015)';
     }
     if (hasProvinceShapes(name)) return 'rgba(255, 255, 255, 0.04)';
-    if (name === selected) return 'rgba(255, 196, 77, 0.22)';
+    if (name === selected) return 'rgba(255, 196, 77, 0.3)';
     return f === hovered ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.04)';
+  };
+
+  // A bright outline makes the lit area stand out even on pale desert, where the fill alone barely shows.
+  const strokeColor = (f) => {
+    const { name, province, country } = f.properties;
+    const lit = province ? country === selected && name === selectedProvince : name === selected && !hasProvinceShapes(name);
+    if (lit) return 'rgba(255, 210, 110, 0.95)';
+    if (f === hovered && !(!province && hasProvinceShapes(name))) return 'rgba(255, 255, 255, 0.9)';
+    if (!province) return 'rgba(200, 230, 255, 0.25)';
+    return country === selected ? 'rgba(255, 236, 190, 0.55)' : 'rgba(255, 236, 190, 0.2)';
   };
 
   const htmlItems = useMemo(
@@ -179,10 +189,7 @@ export default function GlobeView({
         polygonsData={polygons}
         polygonCapColor={capColor}
         polygonSideColor={(f) => (f.properties.province ? 'rgba(0, 0, 0, 0)' : 'rgba(20, 40, 60, 0.4)')}
-        polygonStrokeColor={(f) => {
-          if (!f.properties.province) return 'rgba(200, 230, 255, 0.25)';
-          return f.properties.country === selected ? 'rgba(255, 236, 190, 0.55)' : 'rgba(255, 236, 190, 0.2)';
-        }}
+        polygonStrokeColor={strokeColor}
         polygonAltitude={(f) => {
           const name = f.properties.name;
           if (f.properties.province) return f === hovered || (f.properties.country === selected && name === selectedProvince) ? 0.011 : 0.009;
