@@ -51,6 +51,23 @@ export default function App() {
     }
   };
 
+  const closePanel = () => {
+    setSelected(null);
+    setSelectedCity(null);
+    setSelectedProvince(null);
+    setPickHandler(null);
+  };
+
+  // Esc closes the open country panel (unless you're typing in it).
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.target.closest?.('input, textarea, select')) return;
+      closePanel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const openCountry = (name, point, entryId = null) => {
     const feat = findCountry(name);
     const center = point ?? (feat ? centerOf(feat) : null);
@@ -145,12 +162,7 @@ export default function App() {
           focusEntryId={focusEntryId}
           onSelectCity={(name) => (name ? openCity(selected, name) : openCountry(selected, null))}
           onToggleVisit={toggleVisit}
-          onClose={() => {
-            setSelected(null);
-            setSelectedCity(null);
-            setSelectedProvince(null);
-            setPickHandler(null);
-          }}
+          onClose={closePanel}
           onChanged={refresh}
           requestPick={(cb) => setPickHandler(() => cb)}
         />

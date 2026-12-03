@@ -44,17 +44,23 @@ export default function GlobeView({
   useEffect(() => {
     const onWheel = (e) => {
       if (!e.isTrusted) return;
+      // Already zoomed in (e.g. from before this fix): give the pinch to the browser so it can be undone, keeping the
+      // globe's own wheel handler from swallowing it.
+      if ((window.visualViewport?.scale ?? 1) > 1.01) {
+        if (e.ctrlKey) e.stopPropagation();
+        return;
+      }
       const canvas = globeRef.current?.renderer().domElement;
       const overOverlay = e.target !== canvas && e.target.closest?.('.globe');
       if (e.ctrlKey || overOverlay) e.preventDefault();
       if (overOverlay && canvas) canvas.dispatchEvent(new WheelEvent('wheel', e));
     };
     const noGesture = (e) => e.preventDefault(); // Safari's pinch events
-    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true });
     document.addEventListener('gesturestart', noGesture);
     document.addEventListener('gesturechange', noGesture);
     return () => {
-      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('wheel', onWheel, { capture: true });
       document.removeEventListener('gesturestart', noGesture);
       document.removeEventListener('gesturechange', noGesture);
     };
