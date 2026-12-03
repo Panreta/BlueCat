@@ -96,6 +96,7 @@ export default function App() {
         selected={selected}
         onProvinceClick={openProvince}
         selectedCity={selectedCity}
+        selectedProvince={selectedProvince}
         picking={!!pickHandler}
         flyTo={flyTo}
         onCountryClick={(name, point) => openCountry(name, point)}

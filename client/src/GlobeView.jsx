@@ -18,11 +18,10 @@ const useWindowSize = () => {
 
 
 export default function GlobeView({
-  counts, pins, places, visits, visited, selected, selectedCity, picking, flyTo,
+  counts, pins, places, visits, visited, selected, selectedCity, selectedProvince, picking, flyTo,
   onCountryClick, onCityClick, onProvinceClick, onPick, onPinClick,
 }) {
   const globeRef = useRef();
-  const [hovered, setHovered] = useState(null);
   // Camera altitude, rounded so rotation doesn't re-render; labels are sized in degrees, so they scale with it.
   const [altitude, setAltitude] = useState(2.5);
   const { w, h } = useWindowSize();
@@ -111,11 +110,10 @@ export default function GlobeView({
   // Province outlines for the open country sit just above it and take the clicks inside it.
   const polygons = useMemo(() => [...countries, ...provinceShapesFor(selected)], [selected]);
 
-  // Only cities light up when chosen; an open country or province keeps its plain fill.
+  // Countries never light up (hovered or clicked); only a clicked province or city does.
   const capColor = (f) => {
-    if (f.properties.province) return f === hovered ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.015)';
-    if (f.properties.name === selected) return 'rgba(255, 255, 255, 0.04)';
-    return f === hovered ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.04)';
+    if (f.properties.province) return f.properties.name === selectedProvince ? 'rgba(255, 196, 77, 0.35)' : 'rgba(255, 255, 255, 0.015)';
+    return 'rgba(255, 255, 255, 0.04)';
   };
 
   // Glowing ring around the chosen city.
@@ -144,9 +142,8 @@ export default function GlobeView({
         polygonStrokeColor={(f) => (f.properties.province ? 'rgba(255, 236, 190, 0.55)' : 'rgba(200, 230, 255, 0.25)')}
         polygonAltitude={(f) => {
           const name = f.properties.name;
-          if (f.properties.province) return f === hovered ? 0.011 : 0.009;
-          if (name === selected) return 0.008;
-          return f === hovered ? 0.02 : 0.006;
+          if (f.properties.province) return name === selectedProvince ? 0.011 : 0.009;
+          return name === selected ? 0.008 : 0.006;
         }}
         polygonsTransitionDuration={250}
         polygonLabel={(f) => {
@@ -165,7 +162,6 @@ export default function GlobeView({
           }${guide}</div>`;
         }}
         onZoom={({ altitude: a }) => setAltitude(Math.round(a * 20) / 20)}
-        onPolygonHover={setHovered}
         onPolygonClick={(f, _e, { lat, lng }) => handleClick(lat, lng, f)}
         onGlobeClick={({ lat, lng }) => picking && onPick({ lat, lng })}
         pointsData={pins}
