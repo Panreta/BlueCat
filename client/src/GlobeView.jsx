@@ -123,6 +123,13 @@ export default function GlobeView({
 
   const htmlElement = (d) => (d.kind === 'label' ? cityLabelElement(d) : d.kind === 'egg' ? eggElement(d) : spotElement(d));
 
+  // The easter eggs cover a fixed patch of the earth, so they shrink and grow with the globe on screen: the globe's
+  // apparent radius goes as 1 / sqrt((1 + altitude)² - 1). Full size at altitude 1.7.
+  const eggScale = Math.min(1.8, Math.max(0.01, Math.sqrt(2.7 ** 2 - 1) / Math.sqrt((1 + altitude) ** 2 - 1)));
+  useEffect(() => {
+    for (const { key } of EGGS) htmlEls.current.get(key)?.style.setProperty('--egg-scale', eggScale);
+  }, [eggScale]);
+
   // Lovecraft easter eggs: fixed artwork, built once.
   const eggElement = (d) => {
     let el = htmlEls.current.get(d.key);
@@ -131,6 +138,7 @@ export default function GlobeView({
       el.className = d.className;
       el.title = d.title;
       el.innerHTML = `<div>${d.svg}</div>`;
+      el.style.setProperty('--egg-scale', eggScale);
       htmlEls.current.set(d.key, el);
     }
     return el;

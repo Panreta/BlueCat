@@ -262,7 +262,7 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .globe-spot span:empty { display: none; }
 /* R'lyeh: a Cthulhu head that surfaces and sinks again */
-.globe-rlyeh { width: 64px; height: 76px; cursor: help; }
+.globe-rlyeh { width: calc(64px * var(--egg-scale, 1)); height: calc(76px * var(--egg-scale, 1)); cursor: help; }
 .globe-rlyeh > div { width: 100%; height: 100%; animation: rlyeh-surface 13s ease-in-out infinite; }
 .globe-rlyeh svg { width: 100%; height: 100%; overflow: visible; }
 .globe-rlyeh .rl-eyes { animation: rlyeh-eyes 5.3s steps(1, end) infinite; }
@@ -278,7 +278,7 @@ button, input, textarea { font: inherit; color: inherit; }
   82% { opacity: 0.3; filter: blur(1.2px); }
 }
 /* Antarctica: a black lump of flesh squirming at the heart of the ice */
-.globe-flesh { width: 150px; height: 118px; cursor: help; }
+.globe-flesh { width: calc(150px * var(--egg-scale, 1)); height: calc(118px * var(--egg-scale, 1)); cursor: help; }
 .globe-flesh > div { width: 100%; height: 100%; animation: flesh-heave 4.6s ease-in-out infinite; }
 .globe-flesh svg { width: 100%; height: 100%; overflow: visible; }
 @keyframes flesh-heave {
