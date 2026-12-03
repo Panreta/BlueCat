@@ -241,6 +241,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .globe-flag:hover svg { transform: scale(1.25); }
 .globe-flag span { font: 600 11px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000; padding-bottom: 14px; white-space: nowrap; }
 .globe-flag span:empty { display: none; }
+.globe-city { cursor: pointer; transition: opacity 0.25s; }
+.globe-city span {
+  display: block; transform: translateY(12px); white-space: nowrap;
+  font: 500 13px/1 system-ui, sans-serif; color: rgba(235, 240, 250, 0.92); text-shadow: 0 1px 3px #000;
+}
+.globe-city.on span { color: #ffc44d; font-size: 15px; }
 
 /* Sidebar extras */
 .guides { display: flex; flex-direction: column; gap: 6px; }

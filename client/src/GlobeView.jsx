@@ -30,7 +30,7 @@ export default function GlobeView({
   // Flag elements are DOM nodes owned by the globe; route clicks through a ref so they see fresh props.
   const clickRef = useRef();
   clickRef.current = { picking, onPick, onCityClick, onCountryClick };
-  const flagEls = useRef(new Map());
+  const htmlEls = useRef(new Map());
 
   useEffect(() => {
     const controls = globeRef.current?.controls();
@@ -79,14 +79,42 @@ export default function GlobeView({
     for (const c of [...list].sort((a, b) => rank(b) - rank(a))) {
       const k = Math.cos((c.lat * Math.PI) / 180);
       const crowded = named.some((o) => Math.hypot(o.lat - c.lat, (o.lng - c.lng) * k) < minDist);
-      c.text = crowded && c.name !== selectedCity ? '' : asciiLabel(c.name);
-      if (c.text) named.push(c);
+      const shown = !crowded || c.name === selectedCity;
+      // Names the 3D font can't draw (e.g. Chinese) get an HTML label instead.
+      const ascii = asciiLabel(c.name).trim();
+      c.text = shown ? ascii : '';
+      c.htmlText = shown && !ascii ? c.name : '';
+      if (shown) named.push(c);
     }
     return list;
   }, [selected, selectedCity, pins, places, visits, labelScale]);
 
+  const htmlElement = (d) => (d.kind === 'label' ? cityLabelElement(d) : flagElement(d));
+
+  const cityLabelElement = (d) => {
+    let el = htmlEls.current.get(d.key);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'globe-city';
+      el.innerHTML = '<span></span>';
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const { picking, onPick, onCityClick } = clickRef.current;
+        const { lat, lng, country, name } = el.__data;
+        if (picking) onPick({ lat, lng });
+        else onCityClick(country, name);
+      });
+      htmlEls.current.set(d.key, el);
+    }
+    el.__data = d;
+    el.title = d.name;
+    el.classList.toggle('on', d.name === selectedCity);
+    el.querySelector('span').textContent = d.htmlText;
+    return el;
+  };
+
   const flagElement = (d) => {
-    let el = flagEls.current.get(d.key);
+    let el = htmlEls.current.get(d.key);
     if (!el) {
       el = document.createElement('div');
       el.className = 'globe-flag';
@@ -99,7 +127,7 @@ export default function GlobeView({
         else if (city) onCityClick(country, city);
         else onCountryClick(country, null);
       });
-      flagEls.current.set(d.key, el);
+      htmlEls.current.set(d.key, el);
     }
     el.__data = d;
     el.title = d.label;
@@ -122,6 +150,11 @@ export default function GlobeView({
     if (name === selected) return 'rgba(255, 196, 77, 0.22)';
     return f === hovered ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.04)';
   };
+
+  const htmlItems = useMemo(
+    () => [...flags, ...labels.filter((c) => c.htmlText).map((c) => ({ ...c, kind: 'label', key: `label:${c.country}/${c.name}` }))],
+    [flags, labels],
+  );
 
   // Glowing ring around the chosen city.
   const rings = useMemo(() => labels.filter((c) => c.name === selectedCity), [labels, selectedCity]);
@@ -212,11 +245,11 @@ export default function GlobeView({
         ringMaxRadius={labelScale * 3}
         ringPropagationSpeed={labelScale * 3}
         ringRepeatPeriod={1100}
-        htmlElementsData={flags}
+        htmlElementsData={htmlItems}
         htmlLat="lat"
         htmlLng="lng"
         htmlAltitude={0.015}
-        htmlElement={flagElement}
+        htmlElement={htmlElement}
         htmlElementVisibilityModifier={(el, visible) => {
           el.style.opacity = visible ? 1 : 0;
           el.style.pointerEvents = visible ? 'auto' : 'none';
