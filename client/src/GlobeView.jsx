@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Globe from 'react-globe.gl';
 import { countries, centerOf, displayName, findCountry } from './geo.js';
 import { CITY_GUIDE, citiesFor, cityKey, cityMatches } from './places.js';
-import { CTHULHU_SVG, RLYEH } from './rlyeh.js';
+import { CTHULHU_SVG, MOUNTAINS, MOUNTAINS_SVG, RLYEH } from './lovecraft.js';
 import { allProvinceShapes, hasProvinceShapes, provinceInfo } from './provinces.js';
 
 const useWindowSize = () => {
@@ -121,16 +121,17 @@ export default function GlobeView({
     return list;
   }, [selected, selectedCity, pins, places, visits, labelScale]);
 
-  const htmlElement = (d) => (d.kind === 'label' ? cityLabelElement(d) : d.kind === 'rlyeh' ? rlyehElement() : spotElement(d));
+  const htmlElement = (d) => (d.kind === 'label' ? cityLabelElement(d) : d.kind === 'egg' ? eggElement(d) : spotElement(d));
 
-  const rlyehElement = () => {
-    let el = htmlEls.current.get('rlyeh');
+  // Lovecraft easter eggs: fixed artwork, built once.
+  const eggElement = (d) => {
+    let el = htmlEls.current.get(d.key);
     if (!el) {
       el = document.createElement('div');
-      el.className = 'globe-rlyeh';
-      el.title = "R'lyeh · 47°9′S 126°43′W";
-      el.innerHTML = `<div>${CTHULHU_SVG}</div>`;
-      htmlEls.current.set('rlyeh', el);
+      el.className = d.className;
+      el.title = d.title;
+      el.innerHTML = `<div>${d.svg}</div>`;
+      htmlEls.current.set(d.key, el);
     }
     return el;
   };
@@ -211,7 +212,7 @@ export default function GlobeView({
 
   const htmlItems = useMemo(
     () => [
-      { kind: 'rlyeh', key: 'rlyeh', ...RLYEH },
+      ...EGGS,
       ...spots,
       ...labels.filter((c) => c.htmlText).map((c) => ({ ...c, kind: 'label', key: `label:${c.country}/${c.name}` })),
     ],
@@ -308,6 +309,14 @@ export default function GlobeView({
     </div>
   );
 }
+
+const EGGS = [
+  { kind: 'egg', key: 'rlyeh', ...RLYEH, className: 'globe-rlyeh', title: "R'lyeh · 47°9′S 126°43′W", svg: CTHULHU_SVG },
+  {
+    kind: 'egg', key: 'mountains', ...MOUNTAINS, className: 'globe-mountains',
+    title: 'The Mountains of Madness · 82°06′S 54°58′E', svg: MOUNTAINS_SVG,
+  },
+];
 
 // The globe's 3D label font only covers ASCII, so fold accents (Düsseldorf -> Dusseldorf).
 const asciiLabel = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '');

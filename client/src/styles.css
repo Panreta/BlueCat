@@ -275,6 +275,19 @@ button, input, textarea { font: inherit; color: inherit; }
   66% { opacity: 0.1; filter: blur(2.5px); transform: translateY(3px) scale(0.97); }
   82% { opacity: 0.3; filter: blur(1.2px); }
 }
+/* The Mountains of Madness: black peaks that writhe out of step */
+.globe-mountains { width: 130px; height: 68px; cursor: help; }
+.globe-mountains > div { width: 100%; height: 100%; animation: mm-creep 11s ease-in-out infinite; }
+.globe-mountains svg { width: 100%; height: 100%; overflow: visible; }
+.globe-mountains .mm-peak { transform-box: fill-box; transform-origin: 50% 100%; animation: mm-writhe 5s ease-in-out infinite alternate; }
+.globe-mountains .mm-peak:nth-child(3n) { animation-duration: 3.7s; animation-delay: -1.3s; }
+.globe-mountains .mm-peak:nth-child(3n + 1) { animation-duration: 6.1s; animation-delay: -2.9s; }
+.globe-mountains .mm-peak:nth-child(4n + 2) { animation-name: mm-writhe-alt; }
+.globe-mountains .mm-rim { animation: mm-rim 7s ease-in-out infinite; }
+@keyframes mm-writhe { from { transform: scaleY(0.82) skewX(-5deg); } to { transform: scaleY(1.12) skewX(6deg); } }
+@keyframes mm-writhe-alt { from { transform: scaleY(1.1) skewX(4deg); } to { transform: scaleY(0.86) skewX(-7deg); } }
+@keyframes mm-creep { 0%, 100% { transform: translateX(-2px); opacity: 0.9; } 50% { transform: translateX(2px); opacity: 1; } }
+@keyframes mm-rim { 0%, 100% { opacity: 0.25; } 40% { opacity: 0.7; } 60% { opacity: 0.4; } }
 @keyframes rlyeh-eyes { 0%, 100% { opacity: 1; } 46% { opacity: 0.1; } 50% { opacity: 1; } 88% { opacity: 0.35; } }
 @keyframes rlyeh-sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 @keyframes halo-breathe { 50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.85; } }
