@@ -14,6 +14,10 @@ export function centerOf(feat) {
   return { lat, lng };
 }
 
+// Names shown to the user where they differ from the map data's name (which stays the storage key).
+const DISPLAY_NAMES = { China: 'China mainland' };
+export const displayName = (country) => DISPLAY_NAMES[country] ?? country;
+
 export const findCountry = (name) => countries.find((f) => f.properties.name === name);
 
 // Camera altitude that fits a country's main landmass in view.

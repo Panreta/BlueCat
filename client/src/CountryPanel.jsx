@@ -4,6 +4,7 @@ import EntryForm from './EntryForm.jsx';
 import MediaGallery from './MediaGallery.jsx';
 import FlagIcon from './FlagIcon.jsx';
 import CitiesSection from './CitiesSection.jsx';
+import { displayName } from './geo.js';
 import { cityKey, cityMatches, citiesFor, countryKey, visitState } from './places.js';
 
 export default function CountryPanel({
@@ -72,12 +73,12 @@ export default function CountryPanel({
       <header className="panel-head">
         <div>
           {city ? (
-            <button className="crumb" onClick={() => onSelectCity(null)}>‹ {country}</button>
+            <button className="crumb" onClick={() => onSelectCity(null)}>‹ {displayName(country)}</button>
           ) : (
             <small>Country</small>
           )}
           <h2>
-            {city ? city.name : country}
+            {city ? city.name : displayName(country)}
             {city?.local && city.local !== city.name && <span className="local">{city.local}</span>}
           </h2>
           {city && (city.region || city.pop) && (
@@ -101,7 +102,7 @@ export default function CountryPanel({
         ) : (
           <VisitToggle
             been={vs.visited}
-            label={country}
+            label={displayName(country)}
             locked={vs.visitedCities.length > 0}
             detail={vs.visitedCities.length ? `${vs.visitedCities.length} of ${cities.length} cities` : ''}
             onChange={(on) => onToggleVisit(countryKey(country), on)}
@@ -169,7 +170,7 @@ export default function CountryPanel({
               {entries === null && <p className="muted">Loading…</p>}
               {entries && shown.length === 0 && (
                 <div className="empty">
-                  <p>Nothing recorded {filter === 'all' ? `about ${city?.name ?? country}` : `in ${categoryOf(filter).label}`} yet.</p>
+                  <p>Nothing recorded {filter === 'all' ? `about ${city?.name ?? displayName(country)}` : `in ${categoryOf(filter).label}`} yet.</p>
                   <p className="muted">
                     {city
                       ? 'What stood out about this city: streets, food, people, the way they talk?'

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Globe from 'react-globe.gl';
-import { countries, centerOf, findCountry } from './geo.js';
+import { countries, centerOf, displayName, findCountry } from './geo.js';
 import { categoryOf } from './api.js';
 import { CITY_GUIDE, citiesFor, cityKey } from './places.js';
 import { FLAG_SVG } from './flag.js';
@@ -58,7 +58,7 @@ export default function GlobeView({
     for (const country of visited) {
       const feat = findCountry(country);
       if (feat && !withCityFlags.has(country)) {
-        out.push({ key: `country:${country}`, ...centerOf(feat), label: country, country });
+        out.push({ key: `country:${country}`, ...centerOf(feat), label: displayName(country), country });
       }
     }
     return out;
@@ -157,7 +157,7 @@ export default function GlobeView({
           if (name === selected) return '';
           const n = counts[name] || 0;
           const guide = CITY_GUIDE[name] ? ` · ${CITY_GUIDE[name].length} cities in guide` : '';
-          return `<div class="globe-tip"><b>${escapeHtml(name)}</b>${visited.has(name) ? ' · been here' : ''}<br/>${
+          return `<div class="globe-tip"><b>${escapeHtml(displayName(name))}</b>${visited.has(name) ? ' · been here' : ''}<br/>${
             n ? `${n} entr${n === 1 ? 'y' : 'ies'}` : 'No entries yet'
           }${guide}</div>`;
         }}
@@ -173,7 +173,7 @@ export default function GlobeView({
         pointsMerge={false}
         pointLabel={(p) =>
           `<div class="globe-tip">${categoryOf(p.category).icon} <b>${escapeHtml(p.title)}</b><br/>${escapeHtml(
-            [p.city, p.country].filter(Boolean).join(', '),
+            [p.city, displayName(p.country)].filter(Boolean).join(', '),
           )}</div>`
         }
         onPointClick={(p) => (picking ? onPick({ lat: p.lat, lng: p.lng }) : onPinClick(p))}

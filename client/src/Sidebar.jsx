@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, categoryOf, LOCAL_MODE } from './api.js';
 import FlagIcon from './FlagIcon.jsx';
 import { CITY_GUIDE } from './places.js';
+import { displayName } from './geo.js';
 
 const SHORT = { 'United States of America': 'USA', 'United Kingdom': 'UK' };
 
@@ -72,7 +73,7 @@ export default function Sidebar({ summary, visits, visited, onOpen, onImported }
             <small className="muted">City guides</small>
             <div>
               {Object.keys(CITY_GUIDE).map((c) => (
-                <button key={c} className="btn ghost" onClick={() => onOpen(c)}>{SHORT[c] ?? c}</button>
+                <button key={c} className="btn ghost" onClick={() => onOpen(c)}>{SHORT[c] ?? displayName(c)}</button>
               ))}
             </div>
           </div>
@@ -92,7 +93,7 @@ export default function Sidebar({ summary, visits, visited, onOpen, onImported }
                   <span>{categoryOf(r.category).icon}</span>
                   <div>
                     <b>{r.title}</b>
-                    <small>{[r.city, r.country].filter(Boolean).join(', ')}</small>
+                    <small>{[r.city, displayName(r.country)].filter(Boolean).join(', ')}</small>
                   </div>
                 </li>
               ))}
@@ -115,7 +116,7 @@ export default function Sidebar({ summary, visits, visited, onOpen, onImported }
                 {rows.map((r) => (
                   <li key={r.country} onClick={() => onOpen(r.country)}>
                     {r.been ? <FlagIcon size={16} /> : <span className="dot notes" />}
-                    <div><b>{r.country}</b></div>
+                    <div><b>{displayName(r.country)}</b></div>
                     {r.count > 0 && <span className="count">{r.count}</span>}
                   </li>
                 ))}

@@ -26,7 +26,7 @@ npm workspaces: `server/` (Express 5 + multer + SQLite) and `client/` (React 19 
 - `cities.js` — curated `CITY_GUIDE` (China, USA, Germany, UK) + `cityKey` / `countryKey`
 - `provinces.js` — China's provincial-level divisions; imports `src/data/china-provinces.json` (Natural Earth 1:50m)
 - `places.js` — loose city-name matching (`norm`, `cityMatches`, `citiesFor`)
-- `geo.js` — world-atlas 110m countries, centers, camera altitude. Country names come from world-atlas (e.g. "United States of America")
+- `geo.js` — world-atlas 110m countries, centers, camera altitude. Country names come from world-atlas (e.g. "United States of America") and are the storage keys; show them through `displayName()` (e.g. China → "China mainland"), never rename the key
 - `server/src/db.js` — schema; `server/src/index.js` — REST routes, serves `client/dist` in production
 
 ## Two storage backends — keep them in sync
