@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { api, categoryOf } from './api.js';
+import { api, categoryOf, LOCAL_MODE } from './api.js';
 
-export default function Sidebar({ summary, onOpen }) {
+export default function Sidebar({ summary, onOpen, onImported }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState(null);
   const [open, setOpen] = useState(true);
@@ -11,6 +11,30 @@ export default function Sidebar({ summary, onOpen }) {
     const t = setTimeout(() => api.search(q.trim()).then(setResults).catch(() => setResults([])), 250);
     return () => clearTimeout(t);
   }, [q]);
+
+  const exportBackup = async () => {
+    const blob = await api.exportAll();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `bluecat-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  };
+
+  const importBackup = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const n = await api.importAll(file);
+      alert(`Imported ${n} entries.`);
+      onImported();
+    } catch (err) {
+      alert(`Import failed: ${err.message}`);
+    }
+  };
 
   const total = summary.countries.reduce((s, c) => s + c.count, 0);
   const sorted = [...summary.countries].sort((a, b) => b.count - a.count);
@@ -67,6 +91,18 @@ export default function Sidebar({ summary, onOpen }) {
                 </li>
               ))}
             </ul>
+          )}
+          {LOCAL_MODE && (
+            <footer className="backup">
+              <small className="muted">Saved in this browser only. Export to back up or move devices.</small>
+              <div>
+                <button className="btn ghost" onClick={exportBackup}>⬇ Export</button>
+                <label className="btn ghost">
+                  ⬆ Import
+                  <input type="file" accept="application/json,.json" hidden onChange={importBackup} />
+                </label>
+              </div>
+            </footer>
           )}
         </>
       )}

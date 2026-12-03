@@ -50,6 +50,7 @@ export default function App() {
       <Sidebar
         summary={summary}
         onOpen={(name, entryId) => openCountry(name, null, entryId)}
+        onImported={refresh}
       />
 
       {pickHandler && (

@@ -51,9 +51,9 @@ export default function GlobeView({ counts, pins, selected, picking, flyTo, onCo
         ref={globeRef}
         width={w}
         height={h}
-        globeImageUrl="/textures/earth-blue-marble.jpg"
-        bumpImageUrl="/textures/earth-topology.png"
-        backgroundImageUrl="/textures/night-sky.png"
+        globeImageUrl={`${import.meta.env.BASE_URL}textures/earth-blue-marble.jpg`}
+        bumpImageUrl={`${import.meta.env.BASE_URL}textures/earth-topology.png`}
+        backgroundImageUrl={`${import.meta.env.BASE_URL}textures/night-sky.png`}
         atmosphereColor="#7ad7ff"
         atmosphereAltitude={0.18}
         polygonsData={countries}

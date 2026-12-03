@@ -18,6 +18,21 @@ npm run build
 npm start            # http://localhost:4000
 ```
 
+## Deploy on GitHub Pages
+
+Every push to `main` builds and publishes the site via `.github/workflows/pages.yml`.
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Live at `https://<user>.github.io/BlueCat/`.
+
+GitHub Pages can't run a server, so the Pages build stores everything **in your browser** (IndexedDB) instead of SQLite:
+
+- Your entries are private to that browser on that device. Nothing is uploaded anywhere.
+- Use **⬇ Export** in the sidebar to download a backup file, and **⬆ Import** to restore it or move to another device/browser.
+- Clearing site data for the page erases the journal, so export regularly.
+
+To build the static version locally: `npm run build:pages -w client`.
+
 ## Using it
 
 - **Click a country** on the globe (or in the sidebar) to open its journal.

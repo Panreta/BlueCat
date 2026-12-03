@@ -20,7 +20,10 @@ export default function EntryForm({ country, entry, defaultCategory, defaultPoin
   const [error, setError] = useState('');
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const addFiles = (list) => setFiles((fs) => [...fs, ...Array.from(list)]);
+  const addFiles = (list) => {
+    const picked = Array.from(list); // copy now: the input's FileList is cleared right after
+    setFiles((fs) => [...fs, ...picked]);
+  };
 
   const submit = async (e) => {
     e.preventDefault();

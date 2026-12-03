@@ -13,7 +13,7 @@ function toFormData(fields, files) {
   return fd;
 }
 
-export const api = {
+const serverApi = {
   summary: () => request('/api/summary'),
   entriesFor: (country) => request(`/api/entries?country=${encodeURIComponent(country)}`),
   search: (q) => request(`/api/entries?q=${encodeURIComponent(q)}`),
@@ -22,6 +22,10 @@ export const api = {
   remove: (id) => request(`/api/entries/${id}`, { method: 'DELETE' }),
   removeMedia: (id) => request(`/api/media/${id}`, { method: 'DELETE' }),
 };
+
+// Static builds (GitHub Pages) have no server, so data is kept in the browser.
+export const LOCAL_MODE = import.meta.env.VITE_STORAGE === 'local';
+export const api = LOCAL_MODE ? (await import('./localApi.js')).localApi : serverApi;
 
 export const CATEGORIES = [
   { id: 'city', label: 'City', icon: '🏙️' },

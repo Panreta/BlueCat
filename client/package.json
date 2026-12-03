@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:pages": "VITE_STORAGE=local BASE_PATH=${BASE_PATH:-/BlueCat/} vite build",
     "preview": "vite preview"
   },
   "dependencies": {
