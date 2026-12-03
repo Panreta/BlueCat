@@ -105,7 +105,7 @@ export default function EntryForm({
               {provincesFor(country).map((p) => {
                 const inProv = cities.filter((c) => c.region === p.name).sort((a, b) => a.name.localeCompare(b.name));
                 return inProv.length ? (
-                  <optgroup key={p.name} label={`${p.name} ${p.zh}`}>
+                  <optgroup key={p.name} label={`${p.name} ${p.local}`}>
                     {inProv.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
                   </optgroup>
                 ) : null;

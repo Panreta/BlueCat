@@ -161,7 +161,7 @@ export default function GlobeView({
           const name = f.properties.name;
           if (f.properties.province) {
             const info = provinceInfo(f.properties.country, name);
-            return `<div class="globe-tip"><b>${escapeHtml(name)}</b> ${escapeHtml(info?.zh ?? '')}<br/>${escapeHtml(
+            return `<div class="globe-tip"><b>${escapeHtml(name)}</b> ${escapeHtml(info?.local ?? '')}<br/>${escapeHtml(
               info ? `${info.type} · capital ${info.capital}` : '',
             )}</div>`;
           }

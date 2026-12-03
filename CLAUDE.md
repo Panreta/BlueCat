@@ -24,7 +24,7 @@ npm workspaces: `server/` (Express 5 + multer + SQLite) and `client/` (React 19 
 - `CountryPanel.jsx` / `CitiesSection.jsx` — country journal, city grid/detail, province grouping, "+ Add a city"
 - `EntryForm.jsx` — create/edit entry; city is a select of guide + user cities that moves the pin
 - `cities.js` — curated `CITY_GUIDE` (China, USA, Germany, UK) + `cityKey` / `countryKey`
-- `provinces.js` — China's provincial-level divisions; imports `src/data/china-provinces.json` (Natural Earth 1:50m)
+- `provinces.js` — China's provinces and US states (`local` = Chinese name / postal code); shapes in `src/data/china-provinces.json` and `us-states.json` (Natural Earth 1:50m admin-1, coords rounded to 2 decimals). A country listed in `provinceFeatures` never lights up itself on the globe; its provinces light on hover and when selected
 - `places.js` — loose city-name matching (`norm`, `cityMatches`, `citiesFor`)
 - `geo.js` — world-atlas 110m countries, centers, camera altitude. Country names come from world-atlas (e.g. "United States of America") and are the storage keys; show them through `displayName()` (e.g. China → "China mainland"), never rename the key
 - `server/src/db.js` — schema; `server/src/index.js` — REST routes, serves `client/dist` in production
@@ -52,7 +52,7 @@ Every push to `main` runs `.github/workflows/pages.yml` → `build:pages` with `
 ## Conventions
 
 - Match the existing style: small function components, 2-space indent, single quotes, semicolons, compact helpers (`const c = (...) => ({...})`).
-- Curated content (cities, provinces) is hand-written data: name, local name, region, lat/lng, rough population, one-sentence intro. Every Chinese province's capital must appear in `CITY_GUIDE.China`.
+- Curated content (cities, provinces) is hand-written data: name, local name, region, lat/lng, rough population, one-sentence intro. Every province/state capital must appear in that country's `CITY_GUIDE` list with `region` set to the province/state name.
 - Update README.md when adding user-visible features.
 - Commit messages: short imperative subject, then a paragraph explaining what and why.
 - After finishing a change, always commit and push to `main` (the user wants the live Pages site updated without being asked). Build the client first to make sure it compiles.

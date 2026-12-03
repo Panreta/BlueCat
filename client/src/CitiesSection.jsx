@@ -71,7 +71,7 @@ export default function CitiesSection({
                 <button className="prov-head" onClick={() => onSelectProvince(open ? null : p.name)}>
                   <span className="caret">{open ? '▾' : '▸'}</span>
                   <b>{p.name}</b>
-                  <span className="zh">{p.zh}</span>
+                  <span className="local">{p.local}</span>
                   {been > 0 && <FlagIcon size={13} />}
                   <span className="muted count">
                     {inProv.length} {inProv.length === 1 ? 'city' : 'cities'}
@@ -141,7 +141,7 @@ function AddCityForm({ country, region: initialRegion, provinces, cities, reques
       {provinces.length > 0 ? (
         <select value={region} onChange={(e) => setRegion(e.target.value)}>
           <option value="">Province…</option>
-          {provinces.map((p) => <option key={p.name} value={p.name}>{p.name} {p.zh}</option>)}
+          {provinces.map((p) => <option key={p.name} value={p.name}>{p.name} {p.local}</option>)}
         </select>
       ) : (
         <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="State / region (optional)" />

@@ -276,7 +276,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .prov-head.static { cursor: default; }
 .prov-head .caret { width: 10px; color: var(--muted); font-size: 11px; }
 .prov-head b { font-weight: 600; }
-.prov-head .zh { color: var(--muted); font-size: 13px; }
+.prov-head .local { color: var(--muted); font-size: 13px; }
 .prov-head .count { margin-left: auto; font-size: 12px; }
 .prov.open { background: rgba(255, 196, 77, 0.05); }
 .prov.open .prov-head b { color: var(--accent-2); }
