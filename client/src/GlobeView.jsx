@@ -39,6 +39,27 @@ export default function GlobeView({
     controls.autoRotateSpeed = 0.35;
   }, [selected]);
 
+  // A trackpad pinch (ctrl+wheel) that isn't on the globe canvas zooms the whole page instead, and Chrome keeps that
+  // zoom across reloads. Never zoom the page; wheels over the globe's lights, labels and R'lyeh go to the globe.
+  useEffect(() => {
+    const onWheel = (e) => {
+      if (!e.isTrusted) return;
+      const canvas = globeRef.current?.renderer().domElement;
+      const overOverlay = e.target !== canvas && e.target.closest?.('.globe');
+      if (e.ctrlKey || overOverlay) e.preventDefault();
+      if (overOverlay && canvas) canvas.dispatchEvent(new WheelEvent('wheel', e));
+    };
+    const noGesture = (e) => e.preventDefault(); // Safari's pinch events
+    window.addEventListener('wheel', onWheel, { passive: false });
+    document.addEventListener('gesturestart', noGesture);
+    document.addEventListener('gesturechange', noGesture);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      document.removeEventListener('gesturestart', noGesture);
+      document.removeEventListener('gesturechange', noGesture);
+    };
+  }, []);
+
   useEffect(() => {
     if (flyTo) globeRef.current?.pointOfView({ ...flyTo, altitude: flyTo.altitude ?? 1.7 }, 1200);
   }, [flyTo]);
