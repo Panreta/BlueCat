@@ -1,9 +1,13 @@
 import { feature } from 'topojson-client';
 import world from 'world-atlas/countries-110m.json';
+import small from './data/small-countries.json';
 
-export const countries = feature(world, world.objects.countries).features.filter(
-  (f) => f.properties.name !== 'Antarctica',
-);
+// The 1:110m map leaves out small countries (Singapore, Malta, Bahrain…); small-countries.json adds them from
+// the 1:50m map (Hong Kong and Macao stay in China's city guide instead).
+export const countries = [
+  ...feature(world, world.objects.countries).features.filter((f) => f.properties.name !== 'Antarctica'),
+  ...small.features,
+];
 
 // Rough visual center: mean of the largest polygon's outer ring.
 export function centerOf(feat) {

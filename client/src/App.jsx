@@ -131,6 +131,7 @@ export default function App() {
         visits={visits}
         visited={visited}
         onOpen={(name, entryId) => openCountry(name, null, entryId)}
+        onOpenCity={openCity}
         onImported={refresh}
       />
 

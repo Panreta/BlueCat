@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api, categoryOf, LOCAL_MODE } from './api.js';
 import SpotIcon from './SpotIcon.jsx';
-import { CITY_GUIDE } from './places.js';
-import { displayName } from './geo.js';
+import { CITY_GUIDE, matchScore } from './places.js';
+import { countries, displayName } from './geo.js';
 
 const SHORT = { 'United States of America': 'USA', 'United Kingdom': 'UK' };
 
-export default function Sidebar({ summary, visits, visited, onOpen, onImported }) {
+export default function Sidebar({ summary, visits, visited, onOpen, onOpenCity, onImported }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState(null);
   const [open, setOpen] = useState(true);
@@ -17,6 +17,20 @@ export default function Sidebar({ summary, visits, visited, onOpen, onImported }
     const t = setTimeout(() => api.search(q.trim()).then(setResults).catch(() => setResults([])), 250);
     return () => clearTimeout(t);
   }, [q]);
+
+  // Places to fly to: guide cities, your own cities, then countries, best matches first.
+  const placeHits = (() => {
+    if (!q.trim()) return [];
+    const cities = [
+      ...Object.entries(CITY_GUIDE).flatMap(([country, list]) => list.map((c) => ({ ...c, country }))),
+      ...summary.places.map((p) => ({ name: p.name, local: '', region: p.region, country: p.country })),
+    ].map((c) => ({ kind: 'city', ...c, score: matchScore(q, c.name, c.local) + 0.5 }));
+    const lands = countries.map((f) => f.properties.name).map((name) => ({
+      kind: 'country', name, country: name, score: matchScore(q, name, displayName(name)),
+    }));
+    return [...cities, ...lands].filter((h) => h.score >= 1).sort((a, b) => b.score - a.score).slice(0, 8);
+  })();
+  const go = (h) => (h.kind === 'city' ? onOpenCity(h.country, h.name) : onOpen(h.country));
 
   const exportBackup = async () => {
     const blob = await api.exportAll();
@@ -80,15 +94,30 @@ export default function Sidebar({ summary, visits, visited, onOpen, onImported }
 
           <input
             className="search"
-            placeholder="Search notes, cities, countries…"
+            placeholder="Go to a city or country, or search notes…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && placeHits[0]) go(placeHits[0]);
+              if (e.key === 'Escape') setQ('');
+            }}
           />
 
-          {results ? (
+          {q.trim() ? (
             <ul className="list">
-              {results.length === 0 && <li className="muted">No matches</li>}
-              {results.map((r) => (
+              {placeHits.length > 0 && <li className="list-head muted">Places</li>}
+              {placeHits.map((h) => (
+                <li key={`${h.kind}:${h.country}/${h.name}`} onClick={() => go(h)}>
+                  <span>{h.kind === 'city' ? '📍' : '🌐'}</span>
+                  <div>
+                    <b>{h.kind === 'city' ? h.name : displayName(h.name)}{h.local && h.local !== h.name ? ` · ${h.local}` : ''}</b>
+                    <small>{h.kind === 'city' ? [h.region !== h.name && h.region, displayName(h.country)].filter(Boolean).join(', ') : 'Country'}</small>
+                  </div>
+                </li>
+              ))}
+              {results?.length > 0 && <li className="list-head muted">Notes</li>}
+              {placeHits.length === 0 && results?.length === 0 && <li className="muted">No matches</li>}
+              {results?.map((r) => (
                 <li key={r.id} onClick={() => onOpen(r.country, r.id)}>
                   <span>{categoryOf(r.category).icon}</span>
                   <div>

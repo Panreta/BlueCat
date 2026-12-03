@@ -145,6 +145,9 @@ export const CITY_GUIDE = {
     c('Osaka', '大阪', 'Osaka', 34.694, 135.502, 2.75, 'Merchant city known as "the nation\'s kitchen": street food in Dotonbori, Osaka Castle, and a blunt, funny local dialect.'),
     c('Kyoto', '京都', 'Kyoto', 35.012, 135.768, 1.46, 'Imperial capital for over 1,000 years: temples, Shinto shrines, geisha districts in Gion, and traditional wooden machiya houses.'),
   ],
+  Singapore: [
+    c('Singapore', '新加坡', 'Singapore', 1.29, 103.852, 5.9, 'Island city-state at the tip of the Malay Peninsula: Chinese, Malay, Indian and Western cultures side by side, hawker-centre food, Gardens by the Bay and Marina Bay.'),
+  ],
   Netherlands: [
     c('Amsterdam', 'Amsterdam', 'North Holland', 52.373, 4.894, 0.93, 'The capital, built on rings of 17th-century canals: gabled houses, the Rijksmuseum, Anne Frank House, and bicycles everywhere.'),
     c('Utrecht', 'Utrecht', 'Utrecht', 52.091, 5.122, 0.37, 'Medieval university city in the middle of the country, with sunken canal-side wharves and the Dom Tower.'),

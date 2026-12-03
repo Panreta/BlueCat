@@ -69,6 +69,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .list li b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .list li.muted { cursor: default; }
 .list li.hint { font-size: 13px; line-height: 1.5; }
+.list li.list-head { cursor: default; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; padding-top: 8px; padding-bottom: 2px; }
+.list li.list-head:hover { background: none; }
 .list .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; margin: 0 2px; }
 .list .dot.notes { background: var(--notes); }
 .list .count { color: var(--muted); font-size: 13px; }
