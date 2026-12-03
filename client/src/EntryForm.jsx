@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api, CATEGORIES } from './api.js';
 import MediaGallery from './MediaGallery.jsx';
 import { findCity } from './places.js';
+import { provincesFor } from './provinces.js';
 
 const OTHER = '__other__';
 const near = (a, b) => a && b && Math.abs(a.lat - b.lat) < 0.5 && Math.abs(a.lng - b.lng) < 0.5;
@@ -39,8 +40,11 @@ export default function EntryForm({
     if (c?.lat != null) setPoint({ lat: c.lat, lng: c.lng });
     else if (!name) setPoint(null);
   };
-  const guide = cities.filter((c) => c.guide).sort((a, b) => a.name.localeCompare(b.name));
-  const mine = cities.filter((c) => !c.guide).sort((a, b) => a.name.localeCompare(b.name));
+  // Countries with provinces list cities under their province; others split guide / your own.
+  const byProvince = provincesFor(country).length > 0;
+  const grouped = (c) => byProvince && provincesFor(country).some((p) => p.name === c.region);
+  const guide = cities.filter((c) => c.guide && !grouped(c)).sort((a, b) => a.name.localeCompare(b.name));
+  const mine = cities.filter((c) => !c.guide && !grouped(c)).sort((a, b) => a.name.localeCompare(b.name));
   const addFiles = (list) => {
     const picked = Array.from(list); // copy now: the input's FileList is cleared right after
     setFiles((fs) => [...fs, ...picked]);
@@ -98,7 +102,15 @@ export default function EntryForm({
               }}
             >
               <option value="">Whole country (no city)</option>
-              {guide.length > 0 && (
+              {provincesFor(country).map((p) => {
+                const inProv = cities.filter((c) => c.region === p.name).sort((a, b) => a.name.localeCompare(b.name));
+                return inProv.length ? (
+                  <optgroup key={p.name} label={`${p.name} ${p.zh}`}>
+                    {inProv.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                  </optgroup>
+                ) : null;
+              })}
+              {!byProvince && guide.length > 0 && (
                 <optgroup label="City guide">
                   {guide.map((c) => (
                     <option key={c.name} value={c.name}>{c.name}{c.region && c.region !== c.name ? ` · ${c.region}` : ''}</option>

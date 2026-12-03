@@ -3,15 +3,15 @@ import { api, CATEGORIES, categoryOf } from './api.js';
 import EntryForm from './EntryForm.jsx';
 import MediaGallery from './MediaGallery.jsx';
 import FlagIcon from './FlagIcon.jsx';
+import CitiesSection from './CitiesSection.jsx';
 import { cityKey, cityMatches, citiesFor, countryKey, visitState } from './places.js';
 
 export default function CountryPanel({
-  country, city: cityName, pins, visits, clickPoint, focusEntryId,
-  onSelectCity, onToggleVisit, onClose, onChanged, requestPick,
+  country, city: cityName, pins, places, province, visits, clickPoint, focusEntryId,
+  onSelectCity, onSelectProvince, onToggleVisit, onClose, onChanged, requestPick,
 }) {
   const [entries, setEntries] = useState(null);
   const [filter, setFilter] = useState('all');
-  const [cityFilter, setCityFilter] = useState('all');
   const [editing, setEditing] = useState(null); // null | 'new' | entry
   const [error, setError] = useState('');
   const bodyRef = useRef();
@@ -28,7 +28,7 @@ export default function CountryPanel({
     );
   }, [focusEntryId, entries]);
 
-  const cities = citiesFor(country, { pins, entries: entries ?? [] });
+  const cities = citiesFor(country, { pins, places, entries: entries ?? [] });
   const city = cityName ? cities.find((c) => c.name === cityName) : null;
   const vs = visitState(country, visits, cities);
   const beenCity = (c) => visits.has(cityKey(country, c.name));
@@ -51,7 +51,6 @@ export default function CountryPanel({
   const countsBy = Object.fromEntries(CATEGORIES.map((c) => [c.id, 0]));
   scoped?.forEach((e) => countsBy[e.category]++);
   const shown = scoped?.filter((e) => filter === 'all' || e.category === filter) ?? [];
-  const shownCities = cities.filter((c) => cityFilter === 'all' || (cityFilter === 'been') === beenCity(c));
 
   const form = editing && (
     <EntryForm
@@ -111,30 +110,37 @@ export default function CountryPanel({
 
         {city?.about && <p className="about">{city.about}</p>}
 
-        {!city && cities.length > 0 && !editing && (
-          <section className="cities">
-            <div className="section-head">
-              <h4>Cities <span className="muted">{vs.visitedCities.length}/{cities.length} visited</span></h4>
-              <div className="seg">
-                {[['all', 'All'], ['been', 'Been'], ['not', 'Not yet']].map(([id, label]) => (
-                  <button key={id} className={cityFilter === id ? 'on' : ''} onClick={() => setCityFilter(id)}>{label}</button>
-                ))}
-              </div>
-            </div>
-            <div className="city-grid">
-              {shownCities.map((c) => {
-                const n = notesIn(c);
-                return (
-                  <button key={c.name} className={beenCity(c) ? 'city been' : 'city'} onClick={() => onSelectCity(c.name)} title={c.about ?? c.name}>
-                    {beenCity(c) ? <FlagIcon size={14} /> : <i className="ring" />}
-                    <span className="name">{c.name}</span>
-                    {n > 0 && <span className="n">{n}</span>}
-                  </button>
-                );
-              })}
-              {shownCities.length === 0 && <p className="muted small">None here yet.</p>}
-            </div>
-          </section>
+        {city?.placeId && (
+          <button
+            className="btn ghost danger small-btn"
+            onClick={async () => {
+              if (!confirm(`Remove ${city.name} from your list? Your entries stay.`)) return;
+              await api.removePlace(city.placeId);
+              if (beenCity(city)) await onToggleVisit(cityKey(country, city.name), false);
+              onChanged();
+              onSelectCity(null);
+            }}
+          >
+            Remove this city from my list
+          </button>
+        )}
+
+        {!city && !editing && (
+          <CitiesSection
+            country={country}
+            cities={cities}
+            province={province}
+            beenCity={beenCity}
+            notesIn={notesIn}
+            visitedCount={vs.visitedCities.length}
+            onSelectCity={onSelectCity}
+            onSelectProvince={onSelectProvince}
+            requestPick={requestPick}
+            onAdded={async (name) => {
+              await onChanged();
+              onSelectCity(name);
+            }}
+          />
         )}
 
         {editing ? (

@@ -53,6 +53,9 @@ const stmts = {
   mediaInsert: db.prepare(`
     INSERT INTO media (entry_id, filename, original_name, mime_type, size) VALUES (?, ?, ?, ?, ?)`),
   mediaDelete: db.prepare(`DELETE FROM media WHERE id = ?`),
+  places: db.prepare(`SELECT * FROM places ORDER BY name`),
+  placeAdd: db.prepare(`INSERT INTO places (country, region, name, lat, lng) VALUES (?, ?, ?, ?, ?)`),
+  placeRemove: db.prepare(`DELETE FROM places WHERE id = ?`),
   visits: db.prepare(`SELECT key FROM visits ORDER BY created_at`),
   visitAdd: db.prepare(`INSERT OR IGNORE INTO visits (key) VALUES (?)`),
   visitRemove: db.prepare(`DELETE FROM visits WHERE key = ?`),
@@ -95,7 +98,27 @@ app.get('/api/summary', (_req, res) => {
     countries: stmts.summary.all(),
     pins: stmts.pins.all(),
     visits: stmts.visits.all().map((v) => v.key),
+    places: stmts.places.all(),
   });
+});
+
+app.post('/api/places', (req, res) => {
+  const { country, region, name, lat, lng } = req.body ?? {};
+  if (!String(country ?? '').trim() || !String(name ?? '').trim()) {
+    return res.status(400).json({ error: 'country and name are required' });
+  }
+  if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) {
+    return res.status(400).json({ error: 'a location is required' });
+  }
+  const { lastInsertRowid } = stmts.placeAdd.run(
+    String(country).trim(), String(region ?? '').trim() || null, String(name).trim(), Number(lat), Number(lng),
+  );
+  res.status(201).json({ id: Number(lastInsertRowid) });
+});
+
+app.delete('/api/places/:id', (req, res) => {
+  stmts.placeRemove.run(Number(req.params.id));
+  res.status(204).end();
 });
 
 const visitKey = (req) => {

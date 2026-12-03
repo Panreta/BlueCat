@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import GlobeView from './GlobeView.jsx';
 import CountryPanel from './CountryPanel.jsx';
 import Sidebar from './Sidebar.jsx';
@@ -6,18 +6,32 @@ import FlagIcon from './FlagIcon.jsx';
 import { api } from './api.js';
 import { altitudeFor, centerOf, findCountry } from './geo.js';
 import { citiesFor, visitedCountries } from './places.js';
+import { provinceShapesFor } from './provinces.js';
 
 export default function App() {
-  const [summary, setSummary] = useState({ countries: [], pins: [], visits: [] });
+  const [summary, setSummary] = useState({ countries: [], pins: [], visits: [], places: [] });
   const [selected, setSelected] = useState(null);
   const [selectedCity, setSelectedCity] = useState(null);
+  const [selectedProvince, setSelectedProvince] = useState(null);
   const [clickPoint, setClickPoint] = useState(null);
   const [flyTo, setFlyTo] = useState(null);
   const [focusEntryId, setFocusEntryId] = useState(null);
   // When non-null, the form is waiting for a location pick; this is the callback.
   const [pickHandler, setPickHandler] = useState(null);
 
-  const refresh = useCallback(() => api.summary().then(setSummary).catch(console.error), []);
+  // Ref mirror so handlers that run right after a refresh (e.g. opening a just-added city) see fresh data.
+  const summaryRef = useRef(summary);
+  const refresh = useCallback(
+    () =>
+      api
+        .summary()
+        .then((s) => {
+          summaryRef.current = s;
+          setSummary(s);
+        })
+        .catch(console.error),
+    [],
+  );
   useEffect(() => void refresh(), [refresh]);
 
   const counts = useMemo(
@@ -40,6 +54,7 @@ export default function App() {
   const openCountry = (name, point, entryId = null) => {
     const feat = findCountry(name);
     const center = point ?? (feat ? centerOf(feat) : null);
+    if (name !== selected) setSelectedProvince(null);
     setSelected(name);
     setSelectedCity(null);
     setClickPoint(point ?? null);
@@ -48,14 +63,26 @@ export default function App() {
   };
 
   const openCity = (country, cityName) => {
-    const city = citiesFor(country, { pins: summary.pins }).find((c) => c.name === cityName);
+    const { pins, places } = summaryRef.current;
+    const city = citiesFor(country, { pins, places }).find((c) => c.name === cityName);
     if (country !== selected) setFocusEntryId(null);
     setSelected(country);
     setSelectedCity(cityName);
+    if (city?.region) setSelectedProvince(city.region);
     if (city?.lat != null) {
       setClickPoint({ lat: city.lat, lng: city.lng });
       setFlyTo({ lat: city.lat, lng: city.lng, altitude: 0.45 });
     }
+  };
+
+  // Expand a province in the panel and fly to it (null collapses).
+  const openProvince = (name, point) => {
+    setSelectedProvince(name);
+    setSelectedCity(null);
+    if (!name) return;
+    const shape = provinceShapesFor(selected).find((f) => f.properties.name === name);
+    const center = point ?? (shape ? centerOf(shape) : null);
+    if (center) setFlyTo({ ...center, altitude: shape ? Math.min(altitudeFor(shape) * 1.6, 1.2) : 0.6 });
   };
 
   return (
@@ -63,9 +90,12 @@ export default function App() {
       <GlobeView
         counts={counts}
         pins={summary.pins}
+        places={summary.places}
         visits={visits}
         visited={visited}
         selected={selected}
+        selectedProvince={selectedProvince}
+        onProvinceClick={openProvince}
         selectedCity={selectedCity}
         picking={!!pickHandler}
         flyTo={flyTo}
@@ -90,7 +120,7 @@ export default function App() {
         <span><FlagIcon size={14} /> Been there</span>
         <span><i className="swatch visited" /> Visited country</span>
         <span><i className="swatch notes" /> Notes only</span>
-        <span><i className="swatch city" /> City not yet visited</span>
+        <span><i className="swatch city" /> City</span>
       </div>
 
       {pickHandler && (
@@ -106,6 +136,9 @@ export default function App() {
           country={selected}
           city={selectedCity}
           pins={summary.pins}
+          places={summary.places}
+          province={selectedProvince}
+          onSelectProvince={openProvince}
           visits={visits}
           clickPoint={clickPoint}
           focusEntryId={focusEntryId}
@@ -114,6 +147,7 @@ export default function App() {
           onClose={() => {
             setSelected(null);
             setSelectedCity(null);
+            setSelectedProvince(null);
             setPickHandler(null);
           }}
           onChanged={refresh}

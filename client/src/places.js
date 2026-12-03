@@ -14,8 +14,13 @@ export const cityMatches = (city, text) => !!norm(text) && [city.name, city.loca
 export const findCity = (cities, text) => cities.find((c) => cityMatches(c, text));
 
 // Guide cities plus any extra cities the user has written about, for one country.
-export function citiesFor(country, { pins = [], entries = [] } = {}) {
+export function citiesFor(country, { pins = [], entries = [], places = [] } = {}) {
   const list = (CITY_GUIDE[country] ?? []).map((c) => ({ ...c, guide: true }));
+  for (const pl of places.filter((x) => x.country === country)) {
+    if (!list.some((c) => cityMatches(c, pl.name))) {
+      list.push({ name: pl.name, local: '', region: pl.region ?? '', lat: pl.lat, lng: pl.lng, guide: false, placeId: pl.id });
+    }
+  }
   const add = (name, lat, lng) => {
     if (!name) return;
     const existing = list.find((c) => cityMatches(c, name));

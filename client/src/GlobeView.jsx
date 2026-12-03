@@ -4,6 +4,7 @@ import { countries, centerOf, findCountry } from './geo.js';
 import { categoryOf } from './api.js';
 import { CITY_GUIDE, citiesFor, cityKey } from './places.js';
 import { FLAG_SVG } from './flag.js';
+import { provinceInfo, provinceShapesFor } from './provinces.js';
 
 const useWindowSize = () => {
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -15,15 +16,15 @@ const useWindowSize = () => {
   return size;
 };
 
-// City label scale per country size (labels are sized in degrees).
-const LABEL_SCALE = { China: 0.85, 'United States of America': 0.85, Germany: 0.24, 'United Kingdom': 0.26 };
 
 export default function GlobeView({
-  counts, pins, visits, visited, selected, selectedCity, picking, flyTo,
-  onCountryClick, onCityClick, onPick, onPinClick,
+  counts, pins, places, visits, visited, selected, selectedCity, selectedProvince, picking, flyTo,
+  onCountryClick, onCityClick, onProvinceClick, onPick, onPinClick,
 }) {
   const globeRef = useRef();
   const [hovered, setHovered] = useState(null);
+  // Camera altitude, rounded so rotation doesn't re-render; labels are sized in degrees, so they scale with it.
+  const [altitude, setAltitude] = useState(2.5);
   const { w, h } = useWindowSize();
   const maxCount = useMemo(() => Math.max(1, ...Object.values(counts)), [counts]);
 
@@ -47,9 +48,9 @@ export default function GlobeView({
   const flags = useMemo(() => {
     const out = [];
     const withCityFlags = new Set();
-    const known = new Set([...Object.keys(CITY_GUIDE), ...pins.map((p) => p.country)]);
+    const known = new Set([...Object.keys(CITY_GUIDE), ...pins.map((p) => p.country), ...places.map((p) => p.country)]);
     for (const country of known) {
-      for (const c of citiesFor(country, { pins })) {
+      for (const c of citiesFor(country, { pins, places })) {
         if (c.lat != null && visits.has(cityKey(country, c.name))) {
           out.push({ key: cityKey(country, c.name), lat: c.lat, lng: c.lng, label: c.name, country, city: c.name });
           withCityFlags.add(country);
@@ -63,13 +64,13 @@ export default function GlobeView({
       }
     }
     return out;
-  }, [pins, visits, visited]);
+  }, [pins, places, visits, visited]);
 
   // City dots + names for the open country.
-  const labelScale = LABEL_SCALE[selected] ?? 0.3;
+  const labelScale = Math.min(0.9, Math.max(0.06, altitude * 0.5));
   const labels = useMemo(() => {
     if (!selected) return [];
-    const list = citiesFor(selected, { pins })
+    const list = citiesFor(selected, { pins, places })
       .filter((c) => c.lat != null)
       .map((c) => ({ ...c, country: selected, been: visits.has(cityKey(selected, c.name)) }));
     // Declutter: name the selected, visited, then biggest cities first; skip names too close to one already shown.
@@ -83,7 +84,7 @@ export default function GlobeView({
       if (c.text) named.push(c);
     }
     return list;
-  }, [selected, selectedCity, pins, visits, labelScale]);
+  }, [selected, selectedCity, pins, places, visits, labelScale]);
 
   const flagElement = (d) => {
     let el = flagEls.current.get(d.key);
@@ -108,8 +109,15 @@ export default function GlobeView({
     return el;
   };
 
+  // Province outlines for the open country sit just above it and take the clicks inside it.
+  const polygons = useMemo(() => [...countries, ...provinceShapesFor(selected)], [selected]);
+
   const capColor = (f) => {
     const name = f.properties.name;
+    if (f.properties.province) {
+      if (name === selectedProvince) return 'rgba(255, 196, 77, 0.35)';
+      return f === hovered ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.015)';
+    }
     if (name === selected) return 'rgba(255, 196, 77, 0.22)';
     const n = counts[name] || 0;
     const been = visited.has(name);
@@ -121,7 +129,8 @@ export default function GlobeView({
 
   const handleClick = (lat, lng, feat) => {
     if (picking) return onPick({ lat, lng });
-    if (feat) onCountryClick(feat.properties.name, { lat, lng });
+    if (feat?.properties.province) onProvinceClick(feat.properties.name, { lat, lng });
+    else if (feat) onCountryClick(feat.properties.name, { lat, lng });
   };
 
   return (
@@ -135,12 +144,13 @@ export default function GlobeView({
         backgroundImageUrl={`${import.meta.env.BASE_URL}textures/night-sky.png`}
         atmosphereColor="#7ad7ff"
         atmosphereAltitude={0.18}
-        polygonsData={countries}
+        polygonsData={polygons}
         polygonCapColor={capColor}
-        polygonSideColor={() => 'rgba(20, 40, 60, 0.4)'}
-        polygonStrokeColor={() => 'rgba(200, 230, 255, 0.25)'}
+        polygonSideColor={(f) => (f.properties.province ? 'rgba(0, 0, 0, 0)' : 'rgba(20, 40, 60, 0.4)')}
+        polygonStrokeColor={(f) => (f.properties.province ? 'rgba(255, 236, 190, 0.55)' : 'rgba(200, 230, 255, 0.25)')}
         polygonAltitude={(f) => {
           const name = f.properties.name;
+          if (f.properties.province) return name === selectedProvince || f === hovered ? 0.011 : 0.009;
           if (name === selected) return 0.008;
           if (f === hovered) return 0.02;
           return counts[name] || visited.has(name) ? 0.01 : 0.006;
@@ -148,6 +158,12 @@ export default function GlobeView({
         polygonsTransitionDuration={250}
         polygonLabel={(f) => {
           const name = f.properties.name;
+          if (f.properties.province) {
+            const info = provinceInfo(f.properties.country, name);
+            return `<div class="globe-tip"><b>${escapeHtml(name)}</b> ${escapeHtml(info?.zh ?? '')}<br/>${escapeHtml(
+              info ? `${info.type} · capital ${info.capital}` : '',
+            )}</div>`;
+          }
           if (name === selected) return '';
           const n = counts[name] || 0;
           const guide = CITY_GUIDE[name] ? ` · ${CITY_GUIDE[name].length} cities in guide` : '';
@@ -155,6 +171,7 @@ export default function GlobeView({
             n ? `${n} entr${n === 1 ? 'y' : 'ies'}` : 'No entries yet'
           }${guide}</div>`;
         }}
+        onZoom={({ altitude: a }) => setAltitude(Math.round(a * 20) / 20)}
         onPolygonHover={setHovered}
         onPolygonClick={(f, _e, { lat, lng }) => handleClick(lat, lng, f)}
         onGlobeClick={({ lat, lng }) => picking && onPick({ lat, lng })}
@@ -178,7 +195,7 @@ export default function GlobeView({
         labelAltitude={0.012}
         labelSize={(d) => labelScale * (d.name === selectedCity ? 1.4 : d.pop >= 5 ? 1.1 : 0.85)}
         labelDotRadius={(d) => labelScale * (d.name === selectedCity ? 0.5 : 0.3)}
-        labelColor={(d) => (d.name === selectedCity ? '#ffc44d' : d.been ? '#5ee6d2' : 'rgba(235, 240, 250, 0.85)')}
+        labelColor={(d) => (d.name === selectedCity ? '#ffc44d' : 'rgba(235, 240, 250, 0.88)')}
         labelResolution={3}
         labelLabel={(d) =>
           `<div class="globe-tip"><b>${escapeHtml(d.name)}</b>${d.local && d.local !== d.name ? ` · ${escapeHtml(d.local)}` : ''}<br/>${

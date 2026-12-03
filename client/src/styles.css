@@ -227,7 +227,6 @@ button, input, textarea { font: inherit; color: inherit; }
   border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); font-size: 13px; text-align: left; min-width: 0;
 }
 .city:hover { background: rgba(255, 255, 255, 0.09); }
-.city.been { border-color: rgba(56, 205, 185, 0.45); background: rgba(56, 205, 185, 0.08); }
 .city .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .city .n { font-size: 11px; background: var(--notes); color: #fff; border-radius: 999px; padding: 0 6px; }
 .city .ring { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; margin: 0 1.5px; }
@@ -267,3 +266,38 @@ button, input, textarea { font: inherit; color: inherit; }
 .pin-warn {
   margin: -4px 0 0; font-size: 13px; color: var(--accent-2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
+
+/* Provinces accordion */
+.provinces { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.prov + .prov { border-top: 1px solid var(--line); }
+.prov-head {
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; background: none;
+  cursor: pointer; text-align: left; font-size: 14px;
+}
+.prov-head:hover { background: rgba(255, 255, 255, 0.05); }
+.prov-head.static { cursor: default; }
+.prov-head .caret { width: 10px; color: var(--muted); font-size: 11px; }
+.prov-head b { font-weight: 600; }
+.prov-head .zh { color: var(--muted); font-size: 13px; }
+.prov-head .count { margin-left: auto; font-size: 12px; }
+.prov.open { background: rgba(255, 196, 77, 0.05); }
+.prov.open .prov-head b { color: var(--accent-2); }
+.prov-body { padding: 0 10px 10px 28px; display: flex; flex-direction: column; gap: 8px; }
+.prov-about { margin: 0; font-size: 13px; line-height: 1.5; color: #d3dceb; }
+
+/* Adding your own cities */
+.add-city {
+  align-self: flex-start; border: 1px dashed var(--line); background: none; border-radius: 8px;
+  padding: 5px 10px; font-size: 13px; color: var(--accent); cursor: pointer;
+}
+.add-city:hover { border-color: var(--accent); }
+.add-city-form {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.add-city-form input, .add-city-form select {
+  padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.3);
+  color: var(--text); font-size: 14px; outline: none; color-scheme: dark;
+}
+.add-city-form input:focus, .add-city-form select:focus { border-color: var(--accent); }
+.small-btn { align-self: flex-start; font-size: 13px; padding: 4px 10px; }

@@ -43,6 +43,17 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_media_entry ON media(entry_id);
 
   -- Places marked as "been here". key is 'country:<name>' or 'city:<country>/<city>'.
+  -- Cities you add yourself, on top of the built-in city guide.
+  CREATE TABLE IF NOT EXISTS places (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    country    TEXT NOT NULL,
+    region     TEXT,
+    name       TEXT NOT NULL,
+    lat        REAL NOT NULL,
+    lng        REAL NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
   CREATE TABLE IF NOT EXISTS visits (
     key        TEXT PRIMARY KEY,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))

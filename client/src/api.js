@@ -21,6 +21,13 @@ const serverApi = {
   update: (id, fields, files) => request(`/api/entries/${id}`, { method: 'PUT', body: toFormData(fields, files) }),
   remove: (id) => request(`/api/entries/${id}`, { method: 'DELETE' }),
   removeMedia: (id) => request(`/api/media/${id}`, { method: 'DELETE' }),
+  addPlace: (place) =>
+    request('/api/places', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(place),
+    }),
+  removePlace: (id) => request(`/api/places/${id}`, { method: 'DELETE' }),
   setVisited: (key, visited) =>
     request('/api/visits', {
       method: visited ? 'POST' : 'DELETE',
