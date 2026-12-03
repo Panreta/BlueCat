@@ -2,6 +2,7 @@ import { useState } from 'react';
 import SpotIcon from './SpotIcon.jsx';
 import { api } from './api.js';
 import { findCity } from './places.js';
+import { parseCoord } from './geo.js';
 import { provincesFor } from './provinces.js';
 
 // City list for a country: grouped by province where we know them, flat otherwise.
@@ -117,14 +118,28 @@ function AddCityForm({ country, region: initialRegion, provinces, cities, reques
   const [name, setName] = useState('');
   const [region, setRegion] = useState(initialRegion);
   const [point, setPoint] = useState(null);
+  const [latText, setLatText] = useState('');
+  const [lngText, setLngText] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const existing = findCity(cities, name);
 
+  // Typed coordinates and a pick on the globe both set the point; a pick also fills in the boxes.
+  const typed = (lat, lng) => {
+    setLatText(lat);
+    setLngText(lng);
+    const a = parseCoord(lat, 'lat');
+    const b = parseCoord(lng, 'lng');
+    setPoint(a != null && b != null ? { lat: a, lng: b } : null);
+  };
+  const picked = (p) => typed(p.lat.toFixed(4), p.lng.toFixed(4));
+  const badLat = latText.trim() && parseCoord(latText, 'lat') == null;
+  const badLng = lngText.trim() && parseCoord(lngText, 'lng') == null;
+
   const save = async (e) => {
     e.preventDefault();
     if (existing) return onAdded(existing.name);
-    if (!point) return setError('Pick where the city is on the globe first.');
+    if (!point) return setError('Pick where the city is on the globe, or type its latitude and longitude.');
     setSaving(true);
     try {
       await api.addPlace({ country, region, name: name.trim(), lat: point.lat, lng: point.lng });
@@ -149,13 +164,26 @@ function AddCityForm({ country, region: initialRegion, provinces, cities, reques
       {existing ? (
         <p className="muted small">{existing.name} is already in the list. Saving opens it.</p>
       ) : (
-        <div className="location">
-          <span>📍</span>
-          {point ? <code>{point.lat.toFixed(3)}, {point.lng.toFixed(3)}</code> : <span className="muted">Where is it?</span>}
-          <button type="button" className="btn ghost" onClick={() => requestPick(setPoint)}>
-            {point ? 'Move' : 'Pick on globe'}
-          </button>
-        </div>
+        <>
+          <div className="location">
+            <span>📍</span>
+            {point ? <code>{point.lat.toFixed(3)}, {point.lng.toFixed(3)}</code> : <span className="muted">Where is it?</span>}
+            <button type="button" className="btn ghost" onClick={() => requestPick(picked)}>
+              {point ? 'Move' : 'Pick on globe'}
+            </button>
+          </div>
+          <div className="coords">
+            <label>
+              Latitude
+              <input className={badLat ? 'bad' : ''} value={latText} onChange={(e) => typed(e.target.value, lngText)} placeholder="34.69 or 47°9′S" />
+            </label>
+            <label>
+              Longitude
+              <input className={badLng ? 'bad' : ''} value={lngText} onChange={(e) => typed(latText, e.target.value)} placeholder="135.50 or 126°43′W" />
+            </label>
+          </div>
+          {(badLat || badLng) && <p className="error small">Latitude goes from -90 to 90 (N/S), longitude from -180 to 180 (E/W).</p>}
+        </>
       )}
       {error && <p className="error small">{error}</p>}
       <div className="actions">
