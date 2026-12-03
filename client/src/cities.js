@@ -140,6 +140,15 @@ export const CITY_GUIDE = {
     c('Rostock', 'Rostock', 'Mecklenburg-Vorpommern', 54.092, 12.099, 0.21, 'Baltic Sea port and Hanseatic town with one of the oldest universities in northern Europe.'),
   ],
 
+  Japan: [
+    c('Tokyo', '東京', 'Tokyo', 35.682, 139.759, 14.0, 'The capital and world\'s largest metro area: neon Shinjuku, Shibuya crossing, quiet shrines, and outstanding food on every street.'),
+    c('Osaka', '大阪', 'Osaka', 34.694, 135.502, 2.75, 'Merchant city known as "the nation\'s kitchen": street food in Dotonbori, Osaka Castle, and a blunt, funny local dialect.'),
+    c('Kyoto', '京都', 'Kyoto', 35.012, 135.768, 1.46, 'Imperial capital for over 1,000 years: temples, Shinto shrines, geisha districts in Gion, and traditional wooden machiya houses.'),
+  ],
+  Netherlands: [
+    c('Amsterdam', 'Amsterdam', 'North Holland', 52.373, 4.894, 0.93, 'The capital, built on rings of 17th-century canals: gabled houses, the Rijksmuseum, Anne Frank House, and bicycles everywhere.'),
+    c('Utrecht', 'Utrecht', 'Utrecht', 52.091, 5.122, 0.37, 'Medieval university city in the middle of the country, with sunken canal-side wharves and the Dom Tower.'),
+  ],
   'United Kingdom': [
     c('London', 'London', 'England', 51.507, -0.128, 8.9, 'Global capital on the Thames: Westminster, the British Museum, West End theatre, and over 300 languages spoken.'),
     c('Birmingham', 'Brum', 'England', 52.486, -1.89, 1.15, 'Engine of the Industrial Revolution, with more canals than Venice; birthplace of the balti and the "Brummie" accent.'),

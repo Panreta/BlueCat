@@ -251,8 +251,8 @@ button, input, textarea { font: inherit; color: inherit; }
 /* Sidebar extras */
 .guides { display: flex; flex-direction: column; gap: 6px; }
 .guides small { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
-.guides div { display: flex; gap: 6px; }
-.guides .btn { flex: 1; padding: 5px 0; font-size: 13px; }
+.guides div { display: flex; flex-wrap: wrap; gap: 6px; }
+.guides .btn { flex: 1 0 auto; padding: 5px 8px; font-size: 13px; }
 
 /* Legend */
 .legend {
