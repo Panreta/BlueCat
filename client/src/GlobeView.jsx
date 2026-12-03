@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Globe from 'react-globe.gl';
 import { countries, centerOf, displayName, findCountry } from './geo.js';
 import { categoryOf } from './api.js';
-import { CITY_GUIDE, citiesFor, cityKey } from './places.js';
+import { CITY_GUIDE, citiesFor, cityKey, cityMatches } from './places.js';
 import { allProvinceShapes, hasProvinceShapes, provinceInfo } from './provinces.js';
 
 const useWindowSize = () => {
@@ -17,7 +17,7 @@ const useWindowSize = () => {
 
 
 export default function GlobeView({
-  counts, pins, places, visits, visited, selected, selectedCity, selectedProvince, picking, flyTo,
+  counts, pins, cityCounts, places, visits, visited, selected, selectedCity, selectedProvince, picking, flyTo,
   onCountryClick, onCityClick, onProvinceClick, onPick, onPinClick,
 }) {
   const globeRef = useRef();
@@ -42,27 +42,33 @@ export default function GlobeView({
     if (flyTo) globeRef.current?.pointOfView({ ...flyTo, altitude: flyTo.altitude ?? 1.7 }, 1200);
   }, [flyTo]);
 
-  // A glowing spot on every visited city, plus one at the centre of visited countries with no visited city.
+  // One light per city you've written about or been to: a warm glow that grows with the notes about it,
+  // and a teal core once you've been. Visited countries with no visited city get a spot at their centre.
   const spots = useMemo(() => {
     const out = [];
     const withCitySpots = new Set();
-    const known = new Set([...Object.keys(CITY_GUIDE), ...pins.map((p) => p.country), ...places.map((p) => p.country)]);
+    const known = new Set([
+      ...Object.keys(CITY_GUIDE), ...pins.map((p) => p.country), ...places.map((p) => p.country), ...cityCounts.map((r) => r.country),
+    ]);
     for (const country of known) {
+      const rows = cityCounts.filter((r) => r.country === country);
       for (const c of citiesFor(country, { pins, places })) {
-        if (c.lat != null && visits.has(cityKey(country, c.name))) {
-          out.push({ key: cityKey(country, c.name), lat: c.lat, lng: c.lng, label: c.name, country, city: c.name });
-          withCitySpots.add(country);
-        }
+        if (c.lat == null) continue;
+        const been = visits.has(cityKey(country, c.name));
+        const notes = rows.filter((r) => cityMatches(c, r.city)).reduce((sum, r) => sum + r.count, 0);
+        if (!been && !notes) continue;
+        out.push({ key: cityKey(country, c.name), lat: c.lat, lng: c.lng, label: c.name, country, city: c.name, been, notes });
+        if (been) withCitySpots.add(country);
       }
     }
     for (const country of visited) {
       const feat = findCountry(country);
       if (feat && !withCitySpots.has(country)) {
-        out.push({ key: `country:${country}`, ...centerOf(feat), label: displayName(country), country });
+        out.push({ key: `country:${country}`, ...centerOf(feat), label: displayName(country), country, been: true, notes: 0 });
       }
     }
     return out;
-  }, [pins, places, visits, visited]);
+  }, [pins, places, cityCounts, visits, visited]);
 
   // City dots + names for the open country.
   const labelScale = Math.min(0.9, Math.max(0.06, altitude * 0.5));
@@ -117,7 +123,7 @@ export default function GlobeView({
     if (!el) {
       el = document.createElement('div');
       el.className = 'globe-spot';
-      el.innerHTML = '<i></i><span></span>';
+      el.innerHTML = '<b></b><i></i><span></span>';
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const { picking, onPick, onCityClick, onCountryClick } = clickRef.current;
@@ -129,7 +135,11 @@ export default function GlobeView({
       htmlEls.current.set(d.key, el);
     }
     el.__data = d;
-    el.title = d.label;
+    el.title = [d.label, d.notes && `${d.notes} note${d.notes === 1 ? '' : 's'}`, d.been && 'been here'].filter(Boolean).join(' · ');
+    el.classList.toggle('been', d.been);
+    // The glow widens and brightens with every note, levelling off so busy cities don't swamp the map.
+    el.style.setProperty('--halo', d.notes ? `${Math.min(96, 22 + 16 * Math.log2(d.notes))}px` : '0px');
+    el.style.setProperty('--glow', d.notes ? Math.min(1, 0.4 + 0.12 * d.notes) : 0);
     // Inside the open country the city labels already show names.
     el.querySelector('span').textContent = d.country === selected ? '' : d.label;
     return el;

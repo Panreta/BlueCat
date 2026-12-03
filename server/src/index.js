@@ -30,6 +30,9 @@ const stmts = {
   summary: db.prepare(`
     SELECT country, COUNT(*) AS count, MAX(updated_at) AS last_updated
     FROM entries GROUP BY country`),
+  cityCounts: db.prepare(`
+    SELECT country, city, COUNT(*) AS count
+    FROM entries WHERE city IS NOT NULL AND city != '' GROUP BY country, city`),
   pins: db.prepare(`
     SELECT id, country, city, title, category, lat, lng
     FROM entries WHERE lat IS NOT NULL AND lng IS NOT NULL`),
@@ -97,6 +100,7 @@ app.get('/api/summary', (_req, res) => {
   res.json({
     countries: stmts.summary.all(),
     pins: stmts.pins.all(),
+    cityCounts: stmts.cityCounts.all(),
     visits: stmts.visits.all().map((v) => v.key),
     places: stmts.places.all(),
   });

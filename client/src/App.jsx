@@ -9,7 +9,7 @@ import { citiesFor, visitedCountries } from './places.js';
 import { provinceShapesFor } from './provinces.js';
 
 export default function App() {
-  const [summary, setSummary] = useState({ countries: [], pins: [], visits: [], places: [] });
+  const [summary, setSummary] = useState({ countries: [], pins: [], cityCounts: [], visits: [], places: [] });
   const [selected, setSelected] = useState(null);
   const [selectedCity, setSelectedCity] = useState(null);
   const [selectedProvince, setSelectedProvince] = useState(null);
@@ -91,6 +91,7 @@ export default function App() {
       <GlobeView
         counts={counts}
         pins={summary.pins}
+        cityCounts={summary.cityCounts ?? []}
         places={summary.places}
         visits={visits}
         visited={visited}
@@ -120,6 +121,7 @@ export default function App() {
       <div className="legend">
         <span><SpotIcon size={9} /> Been there</span>
         <span><i className="swatch city" /> City</span>
+        <span><i className="swatch glow" /> Notes (brighter = more)</span>
       </div>
 
       {pickHandler && (
@@ -135,6 +137,7 @@ export default function App() {
           country={selected}
           city={selectedCity}
           pins={summary.pins}
+        cityCounts={summary.cityCounts ?? []}
           places={summary.places}
           province={selectedProvince}
           onSelectProvince={openProvince}

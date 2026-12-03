@@ -97,9 +97,14 @@ export const localApi = {
     const pins = entries
       .filter((e) => e.lat != null && e.lng != null)
       .map(({ id, country, city, title, category, lat, lng }) => ({ id, country, city, title, category, lat, lng }));
+    const byCity = {};
+    for (const e of entries.filter((e) => e.city)) {
+      byCity[`${e.country}/${e.city}`] ??= { country: e.country, city: e.city, count: 0 };
+      byCity[`${e.country}/${e.city}`].count++;
+    }
     const visits = await tx('visits', 'readonly', (s) => promisify(s.getAllKeys()));
     const places = await tx('places', 'readonly', (s) => promisify(s.getAll()));
-    return { countries: Object.values(by), pins, visits, places };
+    return { countries: Object.values(by), pins, cityCounts: Object.values(byCity), visits, places };
   },
 
   async addPlace({ country, region, name, lat, lng }) {
