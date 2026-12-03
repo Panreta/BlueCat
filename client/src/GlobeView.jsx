@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Globe from 'react-globe.gl';
 import { countries, centerOf, displayName, findCountry } from './geo.js';
 import { CITY_GUIDE, citiesFor, cityKey, cityMatches } from './places.js';
-import { CTHULHU_SVG, MOUNTAINS, MOUNTAINS_SVG, RLYEH } from './lovecraft.js';
+import { CTHULHU_SVG, FLESH, FLESH_SVG, RLYEH } from './lovecraft.js';
 import { allProvinceShapes, hasProvinceShapes, provinceInfo } from './provinces.js';
 
 const useWindowSize = () => {
@@ -313,8 +313,8 @@ export default function GlobeView({
 const EGGS = [
   { kind: 'egg', key: 'rlyeh', ...RLYEH, className: 'globe-rlyeh', title: "R'lyeh · 47°9′S 126°43′W", svg: CTHULHU_SVG },
   {
-    kind: 'egg', key: 'mountains', ...MOUNTAINS, className: 'globe-mountains',
-    title: 'The Mountains of Madness · 82°06′S 54°58′E', svg: MOUNTAINS_SVG,
+    kind: 'egg', key: 'flesh', ...FLESH, className: 'globe-flesh',
+    title: 'At the Mountains of Madness · 82°06′S 54°58′E', svg: FLESH_SVG,
   },
 ];
 

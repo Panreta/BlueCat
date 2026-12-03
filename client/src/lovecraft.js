@@ -74,87 +74,102 @@ export const CTHULHU_SVG = `
   </g></g>
 </svg>`;
 
-// Easter egg: the Mountains of Madness ("At the Mountains of Madness", 1936), black peaks that writhe at the
-// heart of Antarctica, placed at its Pole of Inaccessibility (82°06′S 54°58′E).
-export const MOUNTAINS = { lat: -(82 + 6 / 60), lng: 54 + 58 / 60 };
+// Easter egg from "At the Mountains of Madness" (1936): something black and alive squirming at the heart of Antarctica,
+// at its Pole of Inaccessibility (82°06′S 54°58′E).
+export const FLESH = { lat: -(82 + 6 / 60), lng: 54 + 58 / 60 };
 
-// Deterministic pseudo-random so the range looks the same on every load.
+// Deterministic pseudo-random so the shape is the same on every load.
 const rand = (() => {
-  let s = 7;
+  let s = 11;
   return () => ((s = (s * 16807) % 2147483647) / 2147483647);
 })();
 
-// One jagged peak: a base from x0 to x1 rising to height h, with a few notches on each flank.
-function peak(x0, x1, h, baseY) {
-  const top = x0 + (x1 - x0) * (0.4 + rand() * 0.2);
-  const pts = [[x0, baseY]];
-  for (let i = 1; i <= 3; i++) {
-    const t = i / 4;
-    pts.push([x0 + (top - x0) * t + (rand() - 0.5) * 3, baseY - h * t * (0.85 + rand() * 0.3)]);
+const fmt = (pts) => pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`);
+
+// Smooth curve through points (Catmull-Rom as cubic Béziers); every frame has the same commands, so SMIL can morph.
+function smooth(pts, closed) {
+  const n = pts.length;
+  const at = (i) => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
+  let d = `M${fmt([pts[0]])[0]}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${fmt([c1, c2, p2]).join(' ')}`;
   }
-  pts.push([top, baseY - h]);
-  for (let i = 3; i >= 1; i--) {
-    const t = i / 4;
-    pts.push([x1 - (x1 - top) * t + (rand() - 0.5) * 3, baseY - h * t * (0.85 + rand() * 0.3)]);
-  }
-  pts.push([x1, baseY]);
-  return `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')} Z`;
+  return closed ? `${d} Z` : d;
 }
 
-const range = (count, minH, maxH, baseY, overlap) => {
-  const w = 200 / count;
-  return Array.from({ length: count }, (_, i) =>
-    peak(i * w - overlap * w, (i + 1) * w + overlap * w, minH + rand() * (maxH - minH), baseY),
+// A lumpy outline around (cx, cy), and a few reshaped versions of it to squirm between.
+const lump = (cx, cy, rx, ry, n, wobble, frames) => {
+  const base = Array.from({ length: n }, () => 1 - wobble + rand() * wobble);
+  return Array.from({ length: frames }, () =>
+    smooth(
+      base.map((r, i) => {
+        const a = (i / n) * Math.PI * 2;
+        const k = r * (0.88 + rand() * 0.24);
+        return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+      }),
+      true,
+    ),
   );
 };
-const BACK = range(9, 26, 54, 92, 0.55);
-const FRONT = range(6, 34, 76, 96, 0.5);
 
-// Cyclopean ruins of the Elder Things' city at the foot of the range.
-const RUINS = Array.from({ length: 9 }, (_, i) => {
-  const w = 6 + rand() * 9;
-  const h = 4 + rand() * 12;
-  const x = 22 + i * 17 + rand() * 6;
-  return `<rect x="${x.toFixed(1)}" y="${(97 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
-}).join('');
+// A worm-like fold: an open curve that crawls between a few shapes.
+const worm = (pts, jitter, frames) =>
+  Array.from({ length: frames }, () => smooth(pts.map(([x, y]) => [x + (rand() - 0.5) * jitter, y + (rand() - 0.5) * jitter]), false));
 
-export const MOUNTAINS_SVG = `
-<svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+const FRAMES = 4;
+const morph = (frames, dur, begin = 0) => {
+  const values = [...frames, frames[0]].join(';');
+  const times = frames.map((_, i) => (i / frames.length).toFixed(3)).concat('1').join(';');
+  const splines = frames.map(() => '0.45 0 0.55 1').join(';');
+  return `<animate attributeName="d" dur="${dur}s" begin="${-begin}s" repeatCount="indefinite" calcMode="spline" values="${values}" keyTimes="${times}" keySplines="${splines}"/>`;
+};
+const shape = (frames, dur, begin, attrs) => `<path d="${frames[0]}" ${attrs}>${morph(frames, dur, begin)}</path>`;
+
+const BODY = lump(70, 55, 60, 44, 14, 0.35, FRAMES);
+const CORE = lump(70, 55, 40, 28, 11, 0.4, FRAMES);
+const FOLDS = [
+  worm([[28, 50], [45, 38], [62, 48], [80, 36], [98, 44]], 10, FRAMES),
+  worm([[34, 66], [52, 58], [70, 70], [88, 60], [108, 66]], 10, FRAMES),
+  worm([[50, 28], [58, 44], [52, 60], [62, 78]], 9, FRAMES),
+  worm([[86, 30], [80, 48], [92, 62], [84, 82]], 9, FRAMES),
+  worm([[40, 80], [58, 84], [76, 82], [94, 86]], 8, FRAMES),
+];
+const SHEEN = [
+  worm([[44, 44], [56, 36], [70, 42]], 8, FRAMES),
+  worm([[76, 64], [90, 58], [100, 64]], 8, FRAMES),
+];
+
+export const FLESH_SVG = `
+<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
-    <linearGradient id="mm-back" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#26213a"/><stop offset="1" stop-color="#0b0a12"/>
-    </linearGradient>
-    <linearGradient id="mm-front" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#121018"/><stop offset="1" stop-color="#020203"/>
-    </linearGradient>
-    <filter id="mm-rim" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="1.2"/>
+    <radialGradient id="fl-body" cx="50%" cy="48%" r="55%">
+      <stop offset="0" stop-color="#030102"/>
+      <stop offset="0.65" stop-color="#0d0305"/>
+      <stop offset="1" stop-color="#2a0a0f" stop-opacity="0.85"/>
+    </radialGradient>
+    <filter id="fl-writhe" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n">
+        <animate attributeName="baseFrequency" dur="9s" repeatCount="indefinite" values="0.03;0.05;0.035;0.03"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="0.6"/>
     </filter>
-    <filter id="mm-mist" x="-20%" y="-100%" width="140%" height="300%">
-      <feGaussianBlur stdDeviation="4"/>
+    <filter id="fl-feather" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5"/>
     </filter>
-    <linearGradient id="mm-fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="0.22" stop-color="#fff"/>
-      <stop offset="0.78" stop-color="#fff"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="mm-sink" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0.8" stop-color="#fff"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <mask id="mm-base" maskUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="144"><rect x="-20" y="-40" width="240" height="144" fill="url(#mm-sink)"/></mask>
-    <mask id="mm-ends" maskUnits="userSpaceOnUse" x="0" y="-40" width="200" height="160"><rect x="0" y="-40" width="200" height="160" fill="url(#mm-fade)"/></mask>
+    <clipPath id="fl-clip">${shape(BODY, 6.5, 0, '')}</clipPath>
   </defs>
-  <g mask="url(#mm-base)"><g mask="url(#mm-ends)">
-  <g class="mm-back" fill="url(#mm-back)">${BACK.map((d) => `<path class="mm-peak" d="${d}"/>`).join('')}</g>
-  <g class="mm-rim" fill="none" stroke="#9b7dff" stroke-width="1.4" filter="url(#mm-rim)" opacity="0.55">
-    ${FRONT.map((d) => `<path class="mm-peak" d="${d}"/>`).join('')}
+  <g filter="url(#fl-writhe)">
+    ${shape(BODY, 6.5, 0, 'fill="#120406" filter="url(#fl-feather)" opacity="0.9"')}
+    ${shape(BODY, 6.5, 0, 'fill="url(#fl-body)"')}
+    <g clip-path="url(#fl-clip)" fill="none" stroke-linecap="round">
+      ${shape(CORE, 5.3, 1.7, 'fill="#000" opacity="0.75" stroke="none"')}
+      ${FOLDS.map((f, i) => shape(f, 4 + i * 0.9, i * 1.3, 'stroke="#3a0c12" stroke-width="4.5" opacity="0.85"')).join('')}
+      ${FOLDS.map((f, i) => shape(f, 4 + i * 0.9, i * 1.3, 'stroke="#000" stroke-width="1.6" opacity="0.9"')).join('')}
+      ${SHEEN.map((f, i) => shape(f, 5 + i, i * 2, 'stroke="#c86b77" stroke-width="1.2" opacity="0.22"')).join('')}
+    </g>
   </g>
-  <g class="mm-front" fill="url(#mm-front)" stroke="#2c2440" stroke-width="0.6">
-    ${FRONT.map((d) => `<path class="mm-peak" d="${d}"/>`).join('')}
-  </g>
-  <g class="mm-ruins" fill="#07060b" stroke="#3a2f5a" stroke-width="0.5">${RUINS}</g>
-  <ellipse class="mm-mist" cx="100" cy="98" rx="96" ry="6" fill="#d9e2f0" opacity="0.55" filter="url(#mm-mist)"/>
-  </g></g>
 </svg>`;
