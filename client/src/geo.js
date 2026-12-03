@@ -15,3 +15,14 @@ export function centerOf(feat) {
 }
 
 export const findCountry = (name) => countries.find((f) => f.properties.name === name);
+
+// Camera altitude that fits a country's main landmass in view.
+export function altitudeFor(feat) {
+  const g = feat.geometry;
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  const ring = polys.reduce((a, b) => (b[0].length > a[0].length ? b : a))[0];
+  const lats = ring.map((p) => p[1]);
+  const lngs = ring.map((p) => p[0]);
+  const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lngs) - Math.min(...lngs));
+  return Math.min(1.7, Math.max(0.45, span / 32));
+}

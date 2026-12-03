@@ -21,6 +21,12 @@ const serverApi = {
   update: (id, fields, files) => request(`/api/entries/${id}`, { method: 'PUT', body: toFormData(fields, files) }),
   remove: (id) => request(`/api/entries/${id}`, { method: 'DELETE' }),
   removeMedia: (id) => request(`/api/media/${id}`, { method: 'DELETE' }),
+  setVisited: (key, visited) =>
+    request('/api/visits', {
+      method: visited ? 'POST' : 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key }),
+    }),
 };
 
 // Static builds (GitHub Pages) have no server, so data is kept in the browser.

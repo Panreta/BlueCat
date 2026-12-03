@@ -41,4 +41,10 @@ db.exec(`
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE INDEX IF NOT EXISTS idx_media_entry ON media(entry_id);
+
+  -- Places marked as "been here". key is 'country:<name>' or 'city:<country>/<city>'.
+  CREATE TABLE IF NOT EXISTS visits (
+    key        TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);

@@ -53,6 +53,9 @@ const stmts = {
   mediaInsert: db.prepare(`
     INSERT INTO media (entry_id, filename, original_name, mime_type, size) VALUES (?, ?, ?, ?, ?)`),
   mediaDelete: db.prepare(`DELETE FROM media WHERE id = ?`),
+  visits: db.prepare(`SELECT key FROM visits ORDER BY created_at`),
+  visitAdd: db.prepare(`INSERT OR IGNORE INTO visits (key) VALUES (?)`),
+  visitRemove: db.prepare(`DELETE FROM visits WHERE key = ?`),
 };
 
 const withMedia = (entry) => ({
@@ -88,7 +91,30 @@ function saveFiles(entryId, files = []) {
 
 // Countries that have at least one entry, for coloring the globe.
 app.get('/api/summary', (_req, res) => {
-  res.json({ countries: stmts.summary.all(), pins: stmts.pins.all() });
+  res.json({
+    countries: stmts.summary.all(),
+    pins: stmts.pins.all(),
+    visits: stmts.visits.all().map((v) => v.key),
+  });
+});
+
+const visitKey = (req) => {
+  const key = String(req.body?.key ?? '');
+  return /^(country|city):.+/.test(key) ? key : null;
+};
+
+app.post('/api/visits', (req, res) => {
+  const key = visitKey(req);
+  if (!key) return res.status(400).json({ error: 'invalid key' });
+  stmts.visitAdd.run(key);
+  res.status(204).end();
+});
+
+app.delete('/api/visits', (req, res) => {
+  const key = visitKey(req);
+  if (!key) return res.status(400).json({ error: 'invalid key' });
+  stmts.visitRemove.run(key);
+  res.status(204).end();
 });
 
 app.get('/api/entries', (req, res) => {

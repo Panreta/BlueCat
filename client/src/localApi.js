@@ -5,11 +5,14 @@ const CATEGORIES = ['city', 'culture', 'nation', 'language', 'general'];
 let dbPromise;
 function openDb() {
   dbPromise ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = (e) => {
       const db = req.result;
-      db.createObjectStore('entries', { keyPath: 'id', autoIncrement: true }).createIndex('country', 'country');
-      db.createObjectStore('media', { keyPath: 'id', autoIncrement: true }).createIndex('entry_id', 'entry_id');
+      if (e.oldVersion < 1) {
+        db.createObjectStore('entries', { keyPath: 'id', autoIncrement: true }).createIndex('country', 'country');
+        db.createObjectStore('media', { keyPath: 'id', autoIncrement: true }).createIndex('entry_id', 'entry_id');
+      }
+      if (e.oldVersion < 2) db.createObjectStore('visits', { keyPath: 'key' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -93,7 +96,13 @@ export const localApi = {
     const pins = entries
       .filter((e) => e.lat != null && e.lng != null)
       .map(({ id, country, city, title, category, lat, lng }) => ({ id, country, city, title, category, lat, lng }));
-    return { countries: Object.values(by), pins };
+    const visits = await tx('visits', 'readonly', (s) => promisify(s.getAllKeys()));
+    return { countries: Object.values(by), pins, visits };
+  },
+
+  async setVisited(key, visited) {
+    await tx('visits', 'readwrite', (s) => (visited ? s.put({ key, created_at: now() }) : s.delete(key)));
+    return null;
   },
 
   async entriesFor(country) {
@@ -159,6 +168,7 @@ export const localApi = {
   async exportAll() {
     const entries = await allEntries();
     const media = await tx('media', 'readonly', (s) => promisify(s.getAll()));
+    const visits = await tx('visits', 'readonly', (s) => promisify(s.getAll()));
     const toDataUrl = (blob) =>
       new Promise((resolve, reject) => {
         const r = new FileReader();
@@ -168,7 +178,7 @@ export const localApi = {
       });
     const packed = [];
     for (const { blob, ...m } of media) packed.push({ ...m, data: await toDataUrl(blob) });
-    return new Blob([JSON.stringify({ app: 'bluecat', version: 1, entries, media: packed })], {
+    return new Blob([JSON.stringify({ app: 'bluecat', version: 2, entries, media: packed, visits })], {
       type: 'application/json',
     });
   },
@@ -177,7 +187,8 @@ export const localApi = {
     const data = JSON.parse(await file.text());
     if (data.app !== 'bluecat') throw new Error('Not a BlueCat backup file');
     const blobs = await Promise.all(data.media.map((m) => fetch(m.data).then((r) => r.blob())));
-    await tx(['entries', 'media'], 'readwrite', async (entries, media) => {
+    await tx(['entries', 'media', 'visits'], 'readwrite', async (entries, media, visits) => {
+      (data.visits ?? []).forEach((v) => visits.put(v));
       const idMap = new Map();
       for (const { id, ...e } of data.entries) idMap.set(id, await promisify(entries.add(e)));
       data.media.forEach(({ id, data: _d, entry_id, ...m }, i) => {

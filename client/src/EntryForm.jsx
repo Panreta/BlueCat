@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { api, CATEGORIES } from './api.js';
 import MediaGallery from './MediaGallery.jsx';
 
-export default function EntryForm({ country, entry, defaultCategory, defaultPoint, requestPick, onCancel, onSaved }) {
+export default function EntryForm({ country, entry, defaultCategory, defaultCity = '', defaultPoint, requestPick, onCancel, onSaved }) {
   const [form, setForm] = useState(() => ({
     category: entry?.category ?? defaultCategory,
     title: entry?.title ?? '',
-    city: entry?.city ?? '',
+    city: entry?.city ?? defaultCity,
     visited_on: entry?.visited_on ?? '',
     body: entry?.body ?? '',
   }));

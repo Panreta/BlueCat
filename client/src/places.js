@@ -1,0 +1,44 @@
+import { CITY_GUIDE, cityKey, countryKey } from './cities.js';
+
+const norm = (s) => (s ?? '').trim().toLowerCase();
+
+// Does a free-text city (from an entry) refer to this city? Matches English or local name.
+export const cityMatches = (city, text) => !!text && [city.name, city.local].some((n) => n && norm(n) === norm(text));
+
+// Guide cities plus any extra cities the user has written about, for one country.
+export function citiesFor(country, { pins = [], entries = [] } = {}) {
+  const list = (CITY_GUIDE[country] ?? []).map((c) => ({ ...c, guide: true }));
+  const add = (name, lat, lng) => {
+    if (!name) return;
+    const existing = list.find((c) => cityMatches(c, name));
+    if (existing) {
+      if (existing.lat == null && lat != null) Object.assign(existing, { lat, lng });
+      return;
+    }
+    list.push({ name, local: '', region: '', lat, lng, guide: false });
+  };
+  pins.filter((p) => p.country === country).forEach((p) => add(p.city, p.lat, p.lng));
+  entries.forEach((e) => add(e.city, e.lat, e.lng));
+  return list;
+}
+
+export function visitState(country, visits, cities) {
+  const visitedCities = cities.filter((c) => visits.has(cityKey(country, c.name)));
+  return {
+    marked: visits.has(countryKey(country)),
+    visitedCities,
+    visited: visits.has(countryKey(country)) || visitedCities.length > 0,
+  };
+}
+
+// Visited countries = explicitly marked, or containing a visited city.
+export function visitedCountries(visits) {
+  const out = new Set();
+  for (const k of visits) {
+    if (k.startsWith('country:')) out.add(k.slice(8));
+    else if (k.startsWith('city:')) out.add(k.slice(5, k.lastIndexOf('/')));
+  }
+  return out;
+}
+
+export { cityKey, countryKey, CITY_GUIDE };

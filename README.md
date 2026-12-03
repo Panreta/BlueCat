@@ -38,6 +38,8 @@ To build the static version locally: `npm run build:pages -w client`.
 - **Click a country** on the globe (or in the sidebar) to open its journal.
 - **+ New entry**: pick a category (City / Culture / Nation / Language / General), write notes, add a city and date, and drag in photos, videos or documents.
 - **📍 Pin on globe**: defaults to where you clicked. Use *Move* to pick a new spot, which then shows as a pink marker.
+- **City guides** for China, the USA, Germany and the UK: each country lists 18–25 major cities with local name, region, approximate population and a short introduction. Open one from the sidebar or click a country; cities appear as labelled dots on the globe.
+- **Plant a flag** (BlueCat's teal pennant) on any city or country you've been to. Visited countries turn teal; countries with notes but no visit are violet. Filter the sidebar by *Been there* / *Notes only*, and the city grid by *Been* / *Not yet*.
 - **Search** in the sidebar looks through titles, notes, cities and countries.
 
 ## Where your data lives

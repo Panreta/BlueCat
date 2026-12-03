@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
 import { api, categoryOf, LOCAL_MODE } from './api.js';
+import FlagIcon from './FlagIcon.jsx';
+import { CITY_GUIDE } from './places.js';
 
-export default function Sidebar({ summary, onOpen, onImported }) {
+const SHORT = { 'United States of America': 'USA', 'United Kingdom': 'UK' };
+
+export default function Sidebar({ summary, visits, visited, onOpen, onImported }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState(null);
   const [open, setOpen] = useState(true);
+  const [show, setShow] = useState('all');
 
   useEffect(() => {
     if (!q.trim()) return setResults(null);
@@ -37,7 +42,12 @@ export default function Sidebar({ summary, onOpen, onImported }) {
   };
 
   const total = summary.countries.reduce((s, c) => s + c.count, 0);
-  const sorted = [...summary.countries].sort((a, b) => b.count - a.count);
+  const counts = Object.fromEntries(summary.countries.map((c) => [c.country, c.count]));
+  const cityVisits = [...visits].filter((k) => k.startsWith('city:')).length;
+  const rows = [...new Set([...Object.keys(counts), ...visited])]
+    .map((country) => ({ country, count: counts[country] ?? 0, been: visited.has(country) }))
+    .filter((r) => show === 'all' || (show === 'been') === r.been)
+    .sort((a, b) => b.been - a.been || b.count - a.count || a.country.localeCompare(b.country));
 
   return (
     <aside className={open ? 'sidebar' : 'sidebar collapsed'}>
@@ -53,9 +63,18 @@ export default function Sidebar({ summary, onOpen, onImported }) {
       {open && (
         <>
           <div className="stats">
-            <div><b>{summary.countries.length}</b><span>countries</span></div>
+            <div><b>{visited.size}</b><span>countries been</span></div>
+            <div><b>{cityVisits}</b><span>cities been</span></div>
             <div><b>{total}</b><span>entries</span></div>
-            <div><b>{summary.pins.length}</b><span>places</span></div>
+          </div>
+
+          <div className="guides">
+            <small className="muted">City guides</small>
+            <div>
+              {Object.keys(CITY_GUIDE).map((c) => (
+                <button key={c} className="btn ghost" onClick={() => onOpen(c)}>{SHORT[c] ?? c}</button>
+              ))}
+            </div>
           </div>
 
           <input
@@ -79,18 +98,29 @@ export default function Sidebar({ summary, onOpen, onImported }) {
               ))}
             </ul>
           ) : (
-            <ul className="list">
-              {sorted.length === 0 && (
-                <li className="muted hint">Click any country on the globe to write your first entry.</li>
-              )}
-              {sorted.map((c) => (
-                <li key={c.country} onClick={() => onOpen(c.country)}>
-                  <span className="dot" />
-                  <div><b>{c.country}</b></div>
-                  <span className="count">{c.count}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div className="seg wide">
+                {[['all', 'All'], ['been', 'Been there'], ['not', 'Notes only']].map(([id, label]) => (
+                  <button key={id} className={show === id ? 'on' : ''} onClick={() => setShow(id)}>{label}</button>
+                ))}
+              </div>
+              <ul className="list">
+                {rows.length === 0 && (
+                  <li className="muted hint">
+                    {show === 'all'
+                      ? 'Click any country on the globe to write your first entry or plant a flag.'
+                      : 'Nothing here yet.'}
+                  </li>
+                )}
+                {rows.map((r) => (
+                  <li key={r.country} onClick={() => onOpen(r.country)}>
+                    {r.been ? <FlagIcon size={16} /> : <span className="dot notes" />}
+                    <div><b>{r.country}</b></div>
+                    {r.count > 0 && <span className="count">{r.count}</span>}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           {LOCAL_MODE && (
             <footer className="backup">
