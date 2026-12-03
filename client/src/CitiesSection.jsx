@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import FlagIcon from './FlagIcon.jsx';
+import SpotIcon from './SpotIcon.jsx';
 import { api } from './api.js';
 import { findCity } from './places.js';
 import { provincesFor } from './provinces.js';
@@ -17,7 +17,7 @@ export default function CitiesSection({
     const n = notesIn(c);
     return (
       <button key={c.name} className="city" onClick={() => onSelectCity(c.name)} title={c.about ?? c.name}>
-        {beenCity(c) ? <FlagIcon size={14} /> : <i className="ring" />}
+        {beenCity(c) ? <SpotIcon size={9} /> : <i className="ring" />}
         <span className="name">{c.name}</span>
         {n > 0 && <span className="n">{n}</span>}
       </button>
@@ -72,7 +72,7 @@ export default function CitiesSection({
                   <span className="caret">{open ? '▾' : '▸'}</span>
                   <b>{p.name}</b>
                   <span className="local">{p.local}</span>
-                  {been > 0 && <FlagIcon size={13} />}
+                  {been > 0 && <SpotIcon size={9} />}
                   <span className="muted count">
                     {inProv.length} {inProv.length === 1 ? 'city' : 'cities'}
                   </span>

@@ -199,7 +199,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .panel-head .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .about { margin: 0; line-height: 1.55; color: #d3dceb; font-size: 14px; }
 
-/* Been-here flag toggle */
+/* Been-here toggle */
 .visit {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px;
   border: 1px dashed var(--line); background: rgba(255, 255, 255, 0.025);
@@ -207,9 +207,11 @@ button, input, textarea { font: inherit; color: inherit; }
 .visit.been { border-style: solid; border-color: rgba(56, 205, 185, 0.5); background: rgba(56, 205, 185, 0.08); }
 .visit > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .visit small { font-size: 12px; }
-.flag-icon { display: inline-block; flex: none; line-height: 0; }
-.flag-icon svg { width: 100%; height: 100%; }
-.flag-icon.dim { filter: grayscale(1); opacity: 0.35; }
+.spot-icon {
+  display: inline-block; flex: none; border-radius: 50%; background: #7af5e3;
+  box-shadow: 0 0 4px 1px rgba(56, 205, 185, 0.9), 0 0 10px 2px rgba(56, 205, 185, 0.45);
+}
+.spot-icon.dim { background: var(--muted); box-shadow: none; opacity: 0.45; }
 
 /* City grid */
 .cities { display: flex; flex-direction: column; gap: 8px; }
@@ -232,15 +234,20 @@ button, input, textarea { font: inherit; color: inherit; }
 .city .ring { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; margin: 0 1.5px; }
 .small { font-size: 13px; margin: 0; }
 
-/* Flags on the globe */
-.globe-flag {
-  display: flex; align-items: flex-end; gap: 3px; cursor: pointer; transform: translate(-3px, -100%);
-  transition: opacity 0.25s; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+/* Glowing been-here spots on the globe */
+.globe-spot { position: relative; width: 10px; height: 10px; cursor: pointer; transition: opacity 0.25s; }
+.globe-spot i {
+  position: absolute; inset: 0; border-radius: 50%; background: #7af5e3; transition: transform 0.15s;
+  box-shadow: 0 0 6px 2px rgba(56, 205, 185, 0.95), 0 0 16px 6px rgba(56, 205, 185, 0.45);
+  animation: spot-glow 2.4s ease-in-out infinite;
 }
-.globe-flag svg { width: 17px; height: 23px; transition: transform 0.15s; transform-origin: bottom left; }
-.globe-flag:hover svg { transform: scale(1.25); }
-.globe-flag span { font: 600 11px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000; padding-bottom: 14px; white-space: nowrap; }
-.globe-flag span:empty { display: none; }
+.globe-spot:hover i { transform: scale(1.4); }
+.globe-spot span {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+  font: 600 11px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000;
+}
+.globe-spot span:empty { display: none; }
+@keyframes spot-glow { 50% { box-shadow: 0 0 8px 3px rgba(56, 205, 185, 1), 0 0 24px 10px rgba(56, 205, 185, 0.5); } }
 .globe-city { cursor: pointer; transition: opacity 0.25s; }
 .globe-city span {
   display: block; transform: translateY(12px); white-space: nowrap;

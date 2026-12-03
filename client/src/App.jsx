@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import GlobeView from './GlobeView.jsx';
 import CountryPanel from './CountryPanel.jsx';
 import Sidebar from './Sidebar.jsx';
-import FlagIcon from './FlagIcon.jsx';
+import SpotIcon from './SpotIcon.jsx';
 import { api } from './api.js';
 import { altitudeFor, centerOf, findCountry } from './geo.js';
 import { citiesFor, visitedCountries } from './places.js';
@@ -42,7 +42,7 @@ export default function App() {
   const visited = useMemo(() => visitedCountries(visits), [visits]);
 
   const toggleVisit = async (key, on) => {
-    // Optimistic update so the flag appears instantly.
+    // Optimistic update so the spot lights up instantly.
     setSummary((s) => ({ ...s, visits: on ? [...s.visits, key] : s.visits.filter((k) => k !== key) }));
     try {
       await api.setVisited(key, on);
@@ -118,7 +118,7 @@ export default function App() {
       />
 
       <div className="legend">
-        <span><FlagIcon size={14} /> Been there</span>
+        <span><SpotIcon size={9} /> Been there</span>
         <span><i className="swatch city" /> City</span>
       </div>
 

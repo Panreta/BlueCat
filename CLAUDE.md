@@ -19,7 +19,7 @@ npm run build:pages -w client    # static GitHub Pages build (browser storage)
 npm workspaces: `server/` (Express 5 + multer + SQLite) and `client/` (React 19 + Vite 6 + react-globe.gl / three.js). Plain JS ES modules, no state library.
 
 - `client/src/App.jsx` — top-level state (summary, selected country, visits, places), wires everything together
-- `GlobeView.jsx` — globe, country polygons, China province borders, city dots/labels, pins, flags
+- `GlobeView.jsx` — globe, country polygons, China province borders, city dots/labels, pins, glowing been-here spots
 - `Sidebar.jsx` — country list, search, filters, Export/Import (local mode only)
 - `CountryPanel.jsx` / `CitiesSection.jsx` — country journal, city grid/detail, province grouping, "+ Add a city"
 - `EntryForm.jsx` — create/edit entry; city is a select of guide + user cities that moves the pin

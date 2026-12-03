@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, categoryOf, LOCAL_MODE } from './api.js';
-import FlagIcon from './FlagIcon.jsx';
+import SpotIcon from './SpotIcon.jsx';
 import { CITY_GUIDE } from './places.js';
 import { displayName } from './geo.js';
 
@@ -109,13 +109,13 @@ export default function Sidebar({ summary, visits, visited, onOpen, onImported }
                 {rows.length === 0 && (
                   <li className="muted hint">
                     {show === 'all'
-                      ? 'Click any country on the globe to write your first entry or plant a flag.'
+                      ? 'Click any country on the globe to write your first entry or mark where you\'ve been.'
                       : 'Nothing here yet.'}
                   </li>
                 )}
                 {rows.map((r) => (
                   <li key={r.country} onClick={() => onOpen(r.country)}>
-                    {r.been ? <FlagIcon size={16} /> : <span className="dot notes" />}
+                    {r.been ? <SpotIcon size={9} /> : <span className="dot notes" />}
                     <div><b>{displayName(r.country)}</b></div>
                     {r.count > 0 && <span className="count">{r.count}</span>}
                   </li>

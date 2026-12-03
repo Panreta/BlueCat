@@ -42,7 +42,7 @@ To build the static version locally: `npm run build:pages -w client`.
 - **China's provinces**: all 31 provinces, municipalities and autonomous regions plus Hong Kong and Macau, each with its Chinese name, capital and an introduction. Their borders are drawn on the globe (Natural Earth, public domain); hover over one to light it up, click to open it. Every province has at least its capital in the city list.
 - **US states**: all 50 states plus Washington, D.C., each with its postal code, capital and an introduction, drawn and lit on the globe the same way. Every state capital is in the USA city list.
 - **Add your own cities** in any country with *+ Add a city*: name it, choose the province or state, and pick where it is on the globe.
-- **Plant a flag** (BlueCat's teal pennant) on any city or country you've been to. Filter the sidebar by *Been there* / *Notes only*, and the city grid by *Been* / *Not yet*.
+- **Mark where you've been**: press *I've been here* on any city or country and it lights up as a glowing teal spot on the globe. Filter the sidebar by *Been there* / *Notes only*, and the city grid by *Been* / *Not yet*.
 - **Search** in the sidebar looks through titles, notes, cities and countries.
 
 ## Where your data lives

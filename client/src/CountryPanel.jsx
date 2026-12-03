@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, CATEGORIES, categoryOf } from './api.js';
 import EntryForm from './EntryForm.jsx';
 import MediaGallery from './MediaGallery.jsx';
-import FlagIcon from './FlagIcon.jsx';
+import SpotIcon from './SpotIcon.jsx';
 import CitiesSection from './CitiesSection.jsx';
 import { displayName } from './geo.js';
 import { cityKey, cityMatches, citiesFor, countryKey, visitState } from './places.js';
@@ -208,16 +208,16 @@ export default function CountryPanel({
 function VisitToggle({ been, label, detail, locked, onChange }) {
   return (
     <div className={been ? 'visit been' : 'visit'}>
-      <FlagIcon size={26} dim={!been} />
+      <SpotIcon size={18} dim={!been} />
       <div>
         <b>{been ? 'Been here' : 'Not visited yet'}</b>
         <small className="muted">
-          {detail || (been ? `You've been to ${label}.` : `Plant a flag once you've been to ${label}.`)}
+          {detail || (been ? `You've been to ${label}.` : `Light it up once you've been to ${label}.`)}
         </small>
       </div>
       {!locked && (
         <button className={been ? 'btn ghost' : 'btn primary'} onClick={() => onChange(!been)}>
-          {been ? 'Remove flag' : 'Plant flag'}
+          {been ? 'Unmark' : "I've been here"}
         </button>
       )}
     </div>

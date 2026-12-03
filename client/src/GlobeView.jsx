@@ -3,7 +3,6 @@ import Globe from 'react-globe.gl';
 import { countries, centerOf, displayName, findCountry } from './geo.js';
 import { categoryOf } from './api.js';
 import { CITY_GUIDE, citiesFor, cityKey } from './places.js';
-import { FLAG_SVG } from './flag.js';
 import { allProvinceShapes, hasProvinceShapes, provinceInfo } from './provinces.js';
 
 const useWindowSize = () => {
@@ -27,7 +26,7 @@ export default function GlobeView({
   const [altitude, setAltitude] = useState(2.5);
   const { w, h } = useWindowSize();
 
-  // Flag elements are DOM nodes owned by the globe; route clicks through a ref so they see fresh props.
+  // Spot elements are DOM nodes owned by the globe; route clicks through a ref so they see fresh props.
   const clickRef = useRef();
   clickRef.current = { picking, onPick, onCityClick, onCountryClick };
   const htmlEls = useRef(new Map());
@@ -43,22 +42,22 @@ export default function GlobeView({
     if (flyTo) globeRef.current?.pointOfView({ ...flyTo, altitude: flyTo.altitude ?? 1.7 }, 1200);
   }, [flyTo]);
 
-  // A flag on every visited city, plus one at the centre of visited countries with no visited city.
-  const flags = useMemo(() => {
+  // A glowing spot on every visited city, plus one at the centre of visited countries with no visited city.
+  const spots = useMemo(() => {
     const out = [];
-    const withCityFlags = new Set();
+    const withCitySpots = new Set();
     const known = new Set([...Object.keys(CITY_GUIDE), ...pins.map((p) => p.country), ...places.map((p) => p.country)]);
     for (const country of known) {
       for (const c of citiesFor(country, { pins, places })) {
         if (c.lat != null && visits.has(cityKey(country, c.name))) {
           out.push({ key: cityKey(country, c.name), lat: c.lat, lng: c.lng, label: c.name, country, city: c.name });
-          withCityFlags.add(country);
+          withCitySpots.add(country);
         }
       }
     }
     for (const country of visited) {
       const feat = findCountry(country);
-      if (feat && !withCityFlags.has(country)) {
+      if (feat && !withCitySpots.has(country)) {
         out.push({ key: `country:${country}`, ...centerOf(feat), label: displayName(country), country });
       }
     }
@@ -89,7 +88,7 @@ export default function GlobeView({
     return list;
   }, [selected, selectedCity, pins, places, visits, labelScale]);
 
-  const htmlElement = (d) => (d.kind === 'label' ? cityLabelElement(d) : flagElement(d));
+  const htmlElement = (d) => (d.kind === 'label' ? cityLabelElement(d) : spotElement(d));
 
   const cityLabelElement = (d) => {
     let el = htmlEls.current.get(d.key);
@@ -113,12 +112,12 @@ export default function GlobeView({
     return el;
   };
 
-  const flagElement = (d) => {
+  const spotElement = (d) => {
     let el = htmlEls.current.get(d.key);
     if (!el) {
       el = document.createElement('div');
-      el.className = 'globe-flag';
-      el.innerHTML = `${FLAG_SVG}<span></span>`;
+      el.className = 'globe-spot';
+      el.innerHTML = '<i></i><span></span>';
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const { picking, onPick, onCityClick, onCountryClick } = clickRef.current;
@@ -162,8 +161,8 @@ export default function GlobeView({
   };
 
   const htmlItems = useMemo(
-    () => [...flags, ...labels.filter((c) => c.htmlText).map((c) => ({ ...c, kind: 'label', key: `label:${c.country}/${c.name}` }))],
-    [flags, labels],
+    () => [...spots, ...labels.filter((c) => c.htmlText).map((c) => ({ ...c, kind: 'label', key: `label:${c.country}/${c.name}` }))],
+    [spots, labels],
   );
 
   // Glowing ring around the chosen city.
