@@ -47,5 +47,8 @@ const provinceFeatures = {
 };
 
 export const provinceShapesFor = (country) => provinceFeatures[country] ?? [];
+export const allProvinceShapes = Object.values(provinceFeatures).flat();
+// Countries drawn as provinces: the country itself never lights up, its provinces do.
+export const hasProvinceShapes = (country) => country in provinceFeatures;
 export const provincesFor = (country) => PROVINCES[country] ?? [];
 export const provinceInfo = (country, name) => provincesFor(country).find((p) => p.name === name);

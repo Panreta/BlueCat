@@ -76,11 +76,12 @@ export default function App() {
   };
 
   // Expand a province in the panel and fly to it (null collapses).
-  const openProvince = (name, point) => {
+  const openProvince = (name, point, country = selected) => {
+    if (country !== selected) openCountry(country, point);
     setSelectedProvince(name);
     setSelectedCity(null);
     if (!name) return;
-    const shape = provinceShapesFor(selected).find((f) => f.properties.name === name);
+    const shape = provinceShapesFor(country).find((f) => f.properties.name === name);
     const center = point ?? (shape ? centerOf(shape) : null);
     if (center) setFlyTo({ ...center, altitude: shape ? Math.min(altitudeFor(shape) * 1.6, 1.2) : 0.6 });
   };
@@ -94,7 +95,7 @@ export default function App() {
         visits={visits}
         visited={visited}
         selected={selected}
-        onProvinceClick={openProvince}
+        onProvinceClick={(country, name, point) => openProvince(name, point, country)}
         selectedCity={selectedCity}
         selectedProvince={selectedProvince}
         picking={!!pickHandler}

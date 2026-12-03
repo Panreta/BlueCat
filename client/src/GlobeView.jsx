@@ -4,7 +4,7 @@ import { countries, centerOf, displayName, findCountry } from './geo.js';
 import { categoryOf } from './api.js';
 import { CITY_GUIDE, citiesFor, cityKey } from './places.js';
 import { FLAG_SVG } from './flag.js';
-import { provinceInfo, provinceShapesFor } from './provinces.js';
+import { allProvinceShapes, hasProvinceShapes, provinceInfo } from './provinces.js';
 
 const useWindowSize = () => {
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -22,6 +22,7 @@ export default function GlobeView({
   onCountryClick, onCityClick, onProvinceClick, onPick, onPinClick,
 }) {
   const globeRef = useRef();
+  const [hovered, setHovered] = useState(null);
   // Camera altitude, rounded so rotation doesn't re-render; labels are sized in degrees, so they scale with it.
   const [altitude, setAltitude] = useState(2.5);
   const { w, h } = useWindowSize();
@@ -107,13 +108,19 @@ export default function GlobeView({
     return el;
   };
 
-  // Province outlines for the open country sit just above it and take the clicks inside it.
-  const polygons = useMemo(() => [...countries, ...provinceShapesFor(selected)], [selected]);
+  // Province shapes sit just above their country and take the hovers and clicks inside it.
+  const polygons = useMemo(() => [...countries, ...allProvinceShapes], []);
 
-  // Countries never light up (hovered or clicked); only a clicked province or city does.
+  // Countries light up on hover and when open, except ones drawn as provinces (China): there the province lights up.
   const capColor = (f) => {
-    if (f.properties.province) return f.properties.name === selectedProvince ? 'rgba(255, 196, 77, 0.35)' : 'rgba(255, 255, 255, 0.015)';
-    return 'rgba(255, 255, 255, 0.04)';
+    const name = f.properties.name;
+    if (f.properties.province) {
+      if (f.properties.country === selected && name === selectedProvince) return 'rgba(255, 196, 77, 0.35)';
+      return f === hovered ? 'rgba(255, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.015)';
+    }
+    if (hasProvinceShapes(name)) return 'rgba(255, 255, 255, 0.04)';
+    if (name === selected) return 'rgba(255, 196, 77, 0.22)';
+    return f === hovered ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.04)';
   };
 
   // Glowing ring around the chosen city.
@@ -121,7 +128,7 @@ export default function GlobeView({
 
   const handleClick = (lat, lng, feat) => {
     if (picking) return onPick({ lat, lng });
-    if (feat?.properties.province) onProvinceClick(feat.properties.name, { lat, lng });
+    if (feat?.properties.province) onProvinceClick(feat.properties.country, feat.properties.name, { lat, lng });
     else if (feat) onCountryClick(feat.properties.name, { lat, lng });
   };
 
@@ -139,11 +146,15 @@ export default function GlobeView({
         polygonsData={polygons}
         polygonCapColor={capColor}
         polygonSideColor={(f) => (f.properties.province ? 'rgba(0, 0, 0, 0)' : 'rgba(20, 40, 60, 0.4)')}
-        polygonStrokeColor={(f) => (f.properties.province ? 'rgba(255, 236, 190, 0.55)' : 'rgba(200, 230, 255, 0.25)')}
+        polygonStrokeColor={(f) => {
+          if (!f.properties.province) return 'rgba(200, 230, 255, 0.25)';
+          return f.properties.country === selected ? 'rgba(255, 236, 190, 0.55)' : 'rgba(255, 236, 190, 0.2)';
+        }}
         polygonAltitude={(f) => {
           const name = f.properties.name;
-          if (f.properties.province) return name === selectedProvince ? 0.011 : 0.009;
-          return name === selected ? 0.008 : 0.006;
+          if (f.properties.province) return f === hovered || (f.properties.country === selected && name === selectedProvince) ? 0.011 : 0.009;
+          if (name === selected) return 0.008;
+          return f === hovered && !hasProvinceShapes(name) ? 0.02 : 0.006;
         }}
         polygonsTransitionDuration={250}
         polygonLabel={(f) => {
@@ -162,6 +173,7 @@ export default function GlobeView({
           }${guide}</div>`;
         }}
         onZoom={({ altitude: a }) => setAltitude(Math.round(a * 20) / 20)}
+        onPolygonHover={setHovered}
         onPolygonClick={(f, _e, { lat, lng }) => handleClick(lat, lng, f)}
         onGlobeClick={({ lat, lng }) => picking && onPick({ lat, lng })}
         pointsData={pins}
