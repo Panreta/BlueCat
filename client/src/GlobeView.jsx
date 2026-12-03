@@ -3,6 +3,7 @@ import Globe from 'react-globe.gl';
 import { countries, centerOf, displayName, findCountry } from './geo.js';
 import { categoryOf } from './api.js';
 import { CITY_GUIDE, citiesFor, cityKey, cityMatches } from './places.js';
+import { CTHULHU_SVG, RLYEH } from './rlyeh.js';
 import { allProvinceShapes, hasProvinceShapes, provinceInfo } from './provinces.js';
 
 const useWindowSize = () => {
@@ -94,7 +95,19 @@ export default function GlobeView({
     return list;
   }, [selected, selectedCity, pins, places, visits, labelScale]);
 
-  const htmlElement = (d) => (d.kind === 'label' ? cityLabelElement(d) : spotElement(d));
+  const htmlElement = (d) => (d.kind === 'label' ? cityLabelElement(d) : d.kind === 'rlyeh' ? rlyehElement() : spotElement(d));
+
+  const rlyehElement = () => {
+    let el = htmlEls.current.get('rlyeh');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'globe-rlyeh';
+      el.title = "R'lyeh · 47°9′S 126°43′W";
+      el.innerHTML = `<div>${CTHULHU_SVG}</div>`;
+      htmlEls.current.set('rlyeh', el);
+    }
+    return el;
+  };
 
   const cityLabelElement = (d) => {
     let el = htmlEls.current.get(d.key);
@@ -171,12 +184,20 @@ export default function GlobeView({
   };
 
   const htmlItems = useMemo(
-    () => [...spots, ...labels.filter((c) => c.htmlText).map((c) => ({ ...c, kind: 'label', key: `label:${c.country}/${c.name}` }))],
+    () => [
+      { kind: 'rlyeh', key: 'rlyeh', ...RLYEH },
+      ...spots,
+      ...labels.filter((c) => c.htmlText).map((c) => ({ ...c, kind: 'label', key: `label:${c.country}/${c.name}` })),
+    ],
     [spots, labels],
   );
 
   // Glowing ring around the chosen city.
-  const rings = useMemo(() => labels.filter((c) => c.name === selectedCity), [labels, selectedCity]);
+  // Plus slow, faint ripples over R'lyeh.
+  const rings = useMemo(
+    () => [{ ...RLYEH, rlyeh: true }, ...labels.filter((c) => c.name === selectedCity)],
+    [labels, selectedCity],
+  );
 
   const handleClick = (lat, lng, feat) => {
     if (picking) return onPick({ lat, lng });
@@ -257,10 +278,10 @@ export default function GlobeView({
         ringLat="lat"
         ringLng="lng"
         ringAltitude={0.013}
-        ringColor={() => (t) => `rgba(255, 196, 77, ${1 - t})`}
-        ringMaxRadius={labelScale * 3}
-        ringPropagationSpeed={labelScale * 3}
-        ringRepeatPeriod={1100}
+        ringColor={(d) => (d.rlyeh ? (t) => `rgba(140, 255, 190, ${0.22 * (1 - t)})` : (t) => `rgba(255, 196, 77, ${1 - t})`)}
+        ringMaxRadius={(d) => (d.rlyeh ? 4 : labelScale * 3)}
+        ringPropagationSpeed={(d) => (d.rlyeh ? 0.6 : labelScale * 3)}
+        ringRepeatPeriod={(d) => (d.rlyeh ? 3200 : 1100)}
         htmlElementsData={htmlItems}
         htmlLat="lat"
         htmlLng="lng"
