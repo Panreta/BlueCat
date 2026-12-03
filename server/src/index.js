@@ -59,6 +59,10 @@ const stmts = {
   places: db.prepare(`SELECT * FROM places ORDER BY name`),
   placeAdd: db.prepare(`INSERT INTO places (country, region, name, lat, lng) VALUES (?, ?, ?, ?, ?)`),
   placeRemove: db.prepare(`DELETE FROM places WHERE id = ?`),
+  placeGet: db.prepare(`SELECT * FROM places WHERE id = ?`),
+  placeUpdate: db.prepare(`UPDATE places SET region = ?, name = ?, lat = ?, lng = ? WHERE id = ?`),
+  renameEntryCity: db.prepare(`UPDATE entries SET city = ? WHERE country = ? AND city = ?`),
+  renameVisit: db.prepare(`UPDATE OR IGNORE visits SET key = ? WHERE key = ?`),
   visits: db.prepare(`SELECT key FROM visits ORDER BY created_at`),
   visitAdd: db.prepare(`INSERT OR IGNORE INTO visits (key) VALUES (?)`),
   visitRemove: db.prepare(`DELETE FROM visits WHERE key = ?`),
@@ -118,6 +122,25 @@ app.post('/api/places', (req, res) => {
     String(country).trim(), String(region ?? '').trim() || null, String(name).trim(), Number(lat), Number(lng),
   );
   res.status(201).json({ id: Number(lastInsertRowid) });
+});
+
+// Edit one of your own cities. Renaming carries its notes and its been-here mark over to the new name.
+app.put('/api/places/:id', (req, res) => {
+  const old = stmts.placeGet.get(Number(req.params.id));
+  if (!old) return res.status(404).json({ error: 'city not found' });
+  const { region, name, lat, lng } = req.body ?? {};
+  if (!String(name ?? '').trim()) return res.status(400).json({ error: 'name is required' });
+  if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) {
+    return res.status(400).json({ error: 'a location is required' });
+  }
+  const newName = String(name).trim();
+  stmts.placeUpdate.run(String(region ?? '').trim() || null, newName, Number(lat), Number(lng), old.id);
+  if (newName !== old.name) {
+    stmts.renameEntryCity.run(newName, old.country, old.name);
+    stmts.renameVisit.run(`city:${old.country}/${newName}`, `city:${old.country}/${old.name}`);
+    stmts.visitRemove.run(`city:${old.country}/${old.name}`);
+  }
+  res.json({ id: old.id });
 });
 
 app.delete('/api/places/:id', (req, res) => {

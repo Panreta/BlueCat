@@ -3,7 +3,8 @@ import { api, CATEGORIES, categoryOf } from './api.js';
 import EntryForm from './EntryForm.jsx';
 import MediaGallery from './MediaGallery.jsx';
 import SpotIcon from './SpotIcon.jsx';
-import CitiesSection from './CitiesSection.jsx';
+import CitiesSection, { AddCityForm } from './CitiesSection.jsx';
+import { provincesFor } from './provinces.js';
 import { displayName } from './geo.js';
 import { cityKey, cityMatches, citiesFor, countryKey, visitState } from './places.js';
 
@@ -14,12 +15,16 @@ export default function CountryPanel({
   const [entries, setEntries] = useState(null);
   const [filter, setFilter] = useState('all');
   const [editing, setEditing] = useState(null); // null | 'new' | entry
+  const [editingCity, setEditingCity] = useState(false);
   const [error, setError] = useState('');
   const bodyRef = useRef();
 
   const load = () => api.entriesFor(country).then(setEntries).catch((e) => setError(e.message));
   useEffect(() => void load(), [country]);
-  useEffect(() => setEditing(null), [cityName]);
+  useEffect(() => {
+    setEditing(null);
+    setEditingCity(false);
+  }, [cityName]);
   // Picking a province narrows the diary at the top of the panel; bring it into view.
   useEffect(() => {
     if (province) bodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -122,19 +127,38 @@ export default function CountryPanel({
 
         {city?.about && <p className="about">{city.about}</p>}
 
-        {city?.placeId && (
-          <button
-            className="btn ghost danger small-btn"
-            onClick={async () => {
-              if (!confirm(`Remove ${city.name} from your list? Your entries stay.`)) return;
-              await api.removePlace(city.placeId);
-              if (beenCity(city)) await onToggleVisit(cityKey(country, city.name), false);
-              onChanged();
-              onSelectCity(null);
+        {city?.placeId && !editingCity && (
+          <div className="city-actions">
+            <button className="btn ghost small-btn" onClick={() => setEditingCity(true)}>Edit this city</button>
+            <button
+              className="btn ghost danger small-btn"
+              onClick={async () => {
+                if (!confirm(`Remove ${city.name} from your list? Your entries stay.`)) return;
+                await api.removePlace(city.placeId);
+                if (beenCity(city)) await onToggleVisit(cityKey(country, city.name), false);
+                onChanged();
+                onSelectCity(null);
+              }}
+            >
+              Remove this city from my list
+            </button>
+          </div>
+        )}
+        {city?.placeId && editingCity && (
+          <AddCityForm
+            country={country}
+            place={city}
+            provinces={provincesFor(country)}
+            cities={cities}
+            requestPick={requestPick}
+            onCancel={() => setEditingCity(false)}
+            onAdded={async (name) => {
+              setEditingCity(false);
+              await load();
+              await onChanged();
+              onSelectCity(name);
             }}
-          >
-            Remove this city from my list
-          </button>
+          />
         )}
 
 

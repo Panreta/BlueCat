@@ -27,6 +27,12 @@ const serverApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(place),
     }),
+  updatePlace: (id, place) =>
+    request(`/api/places/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(place),
+    }),
   removePlace: (id) => request(`/api/places/${id}`, { method: 'DELETE' }),
   setVisited: (key, visited) =>
     request('/api/visits', {

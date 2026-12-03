@@ -118,6 +118,28 @@ export const localApi = {
     return { id };
   },
 
+  async updatePlace(id, { region, name, lat, lng }) {
+    if (!String(name ?? '').trim()) throw new Error('name is required');
+    if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) throw new Error('a location is required');
+    const newName = name.trim();
+    await tx(['places', 'entries', 'visits'], 'readwrite', async (places, entries, visits) => {
+      const old = await promisify(places.get(id));
+      if (!old) throw new Error('city not found');
+      places.put({ ...old, region: String(region ?? '').trim() || null, name: newName, lat: Number(lat), lng: Number(lng) });
+      if (newName === old.name) return;
+      // Renaming carries its notes and its been-here mark over to the new name.
+      for (const e of await promisify(entries.index('country').getAll(old.country))) {
+        if (e.city === old.name) entries.put({ ...e, city: newName });
+      }
+      const oldKey = `city:${old.country}/${old.name}`;
+      const visit = await promisify(visits.get(oldKey));
+      if (visit) {
+        visits.delete(oldKey);
+        visits.put({ ...visit, key: `city:${old.country}/${newName}` });
+      }
+    });
+    return { id };
+  },
   async removePlace(id) {
     await tx('places', 'readwrite', (s) => s.delete(id));
     return null;

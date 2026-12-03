@@ -348,3 +348,4 @@ button, input, textarea { font: inherit; color: inherit; }
 .add-city-form .coords input { width: 100%; box-sizing: border-box; }
 .add-city-form input.bad { border-color: #ff6b6b; }
 .small-btn { align-self: flex-start; font-size: 13px; padding: 4px 10px; }
+.city-actions { display: flex; gap: 8px; flex-wrap: wrap; }

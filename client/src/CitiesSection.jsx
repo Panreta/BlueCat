@@ -114,15 +114,17 @@ export default function CitiesSection({
   );
 }
 
-function AddCityForm({ country, region: initialRegion, provinces, cities, requestPick, onCancel, onAdded }) {
-  const [name, setName] = useState('');
-  const [region, setRegion] = useState(initialRegion);
-  const [point, setPoint] = useState(null);
-  const [latText, setLatText] = useState('');
-  const [lngText, setLngText] = useState('');
+// Add a city of your own, or edit one (pass `place`: the city as listed, with its placeId).
+export function AddCityForm({ country, region: initialRegion, place, provinces, cities, requestPick, onCancel, onAdded }) {
+  const [name, setName] = useState(place?.name ?? '');
+  const [region, setRegion] = useState(place ? place.region ?? '' : initialRegion);
+  const [point, setPoint] = useState(place ? { lat: place.lat, lng: place.lng } : null);
+  const [latText, setLatText] = useState(place ? String(+place.lat.toFixed(4)) : '');
+  const [lngText, setLngText] = useState(place ? String(+place.lng.toFixed(4)) : '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const existing = findCity(cities, name);
+  const found = findCity(cities, name);
+  const existing = found && found.placeId !== place?.placeId ? found : null;
 
   // Typed coordinates and a pick on the globe both set the point; a pick also fills in the boxes.
   const typed = (lat, lng) => {
@@ -138,11 +140,12 @@ function AddCityForm({ country, region: initialRegion, provinces, cities, reques
 
   const save = async (e) => {
     e.preventDefault();
-    if (existing) return onAdded(existing.name);
+    if (existing) return place ? setError(`${existing.name} is already in the list.`) : onAdded(existing.name);
     if (!point) return setError('Pick where the city is on the globe, or type its latitude and longitude.');
     setSaving(true);
     try {
-      await api.addPlace({ country, region, name: name.trim(), lat: point.lat, lng: point.lng });
+      const fields = { country, region, name: name.trim(), lat: point.lat, lng: point.lng };
+      await (place ? api.updatePlace(place.placeId, fields) : api.addPlace(fields));
       onAdded(name.trim());
     } catch (err) {
       setError(err.message);
@@ -162,7 +165,7 @@ function AddCityForm({ country, region: initialRegion, provinces, cities, reques
         <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="State / region (optional)" />
       )}
       {existing ? (
-        <p className="muted small">{existing.name} is already in the list. Saving opens it.</p>
+        <p className="muted small">{existing.name} is already in the list.{place ? ' Choose another name.' : ' Saving opens it.'}</p>
       ) : (
         <>
           <div className="location">
@@ -188,7 +191,7 @@ function AddCityForm({ country, region: initialRegion, provinces, cities, reques
       {error && <p className="error small">{error}</p>}
       <div className="actions">
         <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-        <button className="btn primary" disabled={saving || !name.trim()}>{existing ? 'Open' : 'Add city'}</button>
+        <button className="btn primary" disabled={saving || !name.trim()}>{place ? 'Save' : existing ? 'Open' : 'Add city'}</button>
       </div>
     </form>
   );
