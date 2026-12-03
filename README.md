@@ -1,6 +1,6 @@
 # BlueCat 🌍
 
-A personal 3D globe for recording your understanding of the world. Click a country, write down what you learned about its **cities, culture, nation and language**, and attach **photos, videos and files**. Countries you've written about light up on the globe; places you pin show up as markers.
+A personal 3D globe for recording your understanding of the world. Click a country, write down what you learned about its **cities, culture, nation and language**, and attach **photos, videos and files**. Places you pin show up as markers.
 
 ## Run it
 
@@ -41,7 +41,7 @@ To build the static version locally: `npm run build:pages -w client`.
 - **City guides** for China, the USA, Germany and the UK: each country lists 18–25 major cities with local name, region, approximate population and a short introduction. Open one from the sidebar or click a country; cities appear as labelled dots on the globe.
 - **China's provinces**: all 31 provinces, municipalities and autonomous regions plus Hong Kong and Macau, each with its Chinese name, capital and an introduction. Their borders are drawn on the globe (Natural Earth, public domain); click one to open it. Every province has at least its capital in the city list.
 - **Add your own cities** in any country with *+ Add a city*: name it, choose the province, and pick where it is on the globe.
-- **Plant a flag** (BlueCat's teal pennant) on any city or country you've been to. Visited countries turn teal; countries with notes but no visit are violet. Filter the sidebar by *Been there* / *Notes only*, and the city grid by *Been* / *Not yet*.
+- **Plant a flag** (BlueCat's teal pennant) on any city or country you've been to. Filter the sidebar by *Been there* / *Notes only*, and the city grid by *Been* / *Not yet*.
 - **Search** in the sidebar looks through titles, notes, cities and countries.
 
 ## Where your data lives

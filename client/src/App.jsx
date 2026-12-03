@@ -118,8 +118,6 @@ export default function App() {
 
       <div className="legend">
         <span><FlagIcon size={14} /> Been there</span>
-        <span><i className="swatch visited" /> Visited country</span>
-        <span><i className="swatch notes" /> Notes only</span>
         <span><i className="swatch city" /> City</span>
       </div>
 

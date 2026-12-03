@@ -26,7 +26,6 @@ export default function GlobeView({
   // Camera altitude, rounded so rotation doesn't re-render; labels are sized in degrees, so they scale with it.
   const [altitude, setAltitude] = useState(2.5);
   const { w, h } = useWindowSize();
-  const maxCount = useMemo(() => Math.max(1, ...Object.values(counts)), [counts]);
 
   // Flag elements are DOM nodes owned by the globe; route clicks through a ref so they see fresh props.
   const clickRef = useRef();
@@ -119,12 +118,7 @@ export default function GlobeView({
       return f === hovered ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.015)';
     }
     if (name === selected) return 'rgba(255, 196, 77, 0.22)';
-    const n = counts[name] || 0;
-    const been = visited.has(name);
-    if (f === hovered) return been ? 'rgba(90, 230, 210, 0.9)' : n ? 'rgba(170, 150, 255, 0.8)' : 'rgba(255, 255, 255, 0.35)';
-    if (been) return `rgba(56, 205, 185, ${0.4 + 0.3 * (n / maxCount)})`;
-    if (n) return 'rgba(150, 130, 255, 0.45)';
-    return 'rgba(255, 255, 255, 0.04)';
+    return f === hovered ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.04)';
   };
 
   const handleClick = (lat, lng, feat) => {
@@ -152,8 +146,7 @@ export default function GlobeView({
           const name = f.properties.name;
           if (f.properties.province) return name === selectedProvince || f === hovered ? 0.011 : 0.009;
           if (name === selected) return 0.008;
-          if (f === hovered) return 0.02;
-          return counts[name] || visited.has(name) ? 0.01 : 0.006;
+          return f === hovered ? 0.02 : 0.006;
         }}
         polygonsTransitionDuration={250}
         polygonLabel={(f) => {
