@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Globe from 'react-globe.gl';
 import { countries, centerOf, displayName, findCountry } from './geo.js';
-import { categoryOf } from './api.js';
 import { CITY_GUIDE, citiesFor, cityKey, cityMatches } from './places.js';
 import { CTHULHU_SVG, RLYEH } from './rlyeh.js';
 import { allProvinceShapes, hasProvinceShapes, provinceInfo } from './provinces.js';
@@ -19,7 +18,7 @@ const useWindowSize = () => {
 
 export default function GlobeView({
   counts, pins, cityCounts, places, visits, visited, selected, selectedCity, selectedProvince, picking, flyTo,
-  onCountryClick, onCityClick, onProvinceClick, onPick, onPinClick,
+  onCountryClick, onCityClick, onProvinceClick, onPick,
 }) {
   const globeRef = useRef();
   const [hovered, setHovered] = useState(null);
@@ -273,19 +272,6 @@ export default function GlobeView({
         onPolygonHover={setHovered}
         onPolygonClick={(f, _e, { lat, lng }) => handleClick(lat, lng, f)}
         onGlobeClick={({ lat, lng }) => picking && onPick({ lat, lng })}
-        pointsData={pins}
-        pointLat="lat"
-        pointLng="lng"
-        pointColor={() => '#ff4d8d'}
-        pointAltitude={0.02}
-        pointRadius={selected ? 0.08 : 0.18}
-        pointsMerge={false}
-        pointLabel={(p) =>
-          `<div class="globe-tip">${categoryOf(p.category).icon} <b>${escapeHtml(p.title)}</b><br/>${escapeHtml(
-            [p.city, displayName(p.country)].filter(Boolean).join(', '),
-          )}</div>`
-        }
-        onPointClick={(p) => (picking ? onPick({ lat: p.lat, lng: p.lng }) : onPinClick(p))}
         labelsData={labels}
         labelLat="lat"
         labelLng="lng"

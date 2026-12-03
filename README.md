@@ -37,7 +37,7 @@ To build the static version locally: `npm run build:pages -w client`.
 
 - **Click a country** on the globe (or in the sidebar) to open its journal.
 - **+ New entry**: pick a category (City / Culture / Nation / Language / General), write notes, add a city and date, and drag in photos, videos or documents.
-- **📍 Pin on globe**: defaults to where you clicked. Use *Move* to pick a new spot, which then shows as a pink marker.
+- **📍 Pin on globe**: choosing a city pins the note on it; use *Move* to pick another spot. Notes make their city glow on the globe.
 - **City guides** for China mainland, the USA, Germany, the UK, Japan and the Netherlands: each country lists its major cities with local name, region, approximate population and a short introduction. Open one from the sidebar or click a country; cities appear as labelled dots on the globe.
 - **China's provinces**: all 31 provinces, municipalities and autonomous regions plus Hong Kong and Macau, each with its Chinese name, capital and an introduction. Their borders are drawn on the globe (Natural Earth, public domain); hover over one to light it up, click to open it. Every province has at least its capital in the city list.
 - **US states**: all 50 states plus Washington, D.C., each with its postal code, capital and an introduction, drawn and lit on the globe the same way. Every state capital is in the USA city list.

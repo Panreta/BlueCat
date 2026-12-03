@@ -124,7 +124,6 @@ export default function App() {
           pickHandler?.(point);
           setPickHandler(null);
         }}
-        onPinClick={(p) => openCountry(p.country, { lat: p.lat, lng: p.lng }, p.id)}
       />
 
       <Sidebar
