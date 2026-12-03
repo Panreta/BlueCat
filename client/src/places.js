@@ -1,9 +1,17 @@
 import { CITY_GUIDE, cityKey, countryKey } from './cities.js';
 
-const norm = (s) => (s ?? '').trim().toLowerCase();
+// Loose form for comparing typed names: "New York" ~ "New York City", "Munchen" ~ "München", "Washington DC" ~ "Washington, D.C."
+const norm = (s) =>
+  (s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, '')
+    .replace(/city$/, '');
 
 // Does a free-text city (from an entry) refer to this city? Matches English or local name.
-export const cityMatches = (city, text) => !!text && [city.name, city.local].some((n) => n && norm(n) === norm(text));
+export const cityMatches = (city, text) => !!norm(text) && [city.name, city.local].some((n) => n && norm(n) === norm(text));
+export const findCity = (cities, text) => cities.find((c) => cityMatches(c, text));
 
 // Guide cities plus any extra cities the user has written about, for one country.
 export function citiesFor(country, { pins = [], entries = [] } = {}) {

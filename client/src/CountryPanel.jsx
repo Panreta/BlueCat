@@ -59,7 +59,9 @@ export default function CountryPanel({
       entry={editing === 'new' ? null : editing}
       defaultCategory={filter === 'all' ? (city ? 'city' : 'general') : filter}
       defaultCity={city?.name ?? ''}
-      defaultPoint={city?.lat != null ? { lat: city.lat, lng: city.lng } : clickPoint}
+      cities={cities}
+      // A country-wide click spot isn't a meaningful place when we know its cities; pin on city choice instead.
+      defaultPoint={city?.lat != null ? { lat: city.lat, lng: city.lng } : cities.some((c) => c.guide) ? null : clickPoint}
       requestPick={requestPick}
       onCancel={() => setEditing(null)}
       onSaved={saved}

@@ -1,18 +1,27 @@
 import { useState } from 'react';
 import { api, CATEGORIES } from './api.js';
 import MediaGallery from './MediaGallery.jsx';
+import { findCity } from './places.js';
 
-export default function EntryForm({ country, entry, defaultCategory, defaultCity = '', defaultPoint, requestPick, onCancel, onSaved }) {
+const OTHER = '__other__';
+const near = (a, b) => a && b && Math.abs(a.lat - b.lat) < 0.5 && Math.abs(a.lng - b.lng) < 0.5;
+
+export default function EntryForm({
+  country, entry, cities = [], defaultCategory, defaultCity = '', defaultPoint, requestPick, onCancel, onSaved,
+}) {
+  const initialCity = entry?.city ?? defaultCity;
+  const initialMatch = findCity(cities, initialCity);
   const [form, setForm] = useState(() => ({
     category: entry?.category ?? defaultCategory,
     title: entry?.title ?? '',
-    city: entry?.city ?? defaultCity,
+    city: initialMatch?.name ?? initialCity ?? '',
     visited_on: entry?.visited_on ?? '',
     body: entry?.body ?? '',
   }));
   const [point, setPoint] = useState(() =>
     entry ? (entry.lat != null ? { lat: entry.lat, lng: entry.lng } : null) : defaultPoint,
   );
+  const [typing, setTyping] = useState(() => !!initialCity && !initialMatch);
   const [media, setMedia] = useState(entry?.media ?? []);
   const [files, setFiles] = useState([]);
   const [dragging, setDragging] = useState(false);
@@ -20,6 +29,18 @@ export default function EntryForm({ country, entry, defaultCategory, defaultCity
   const [error, setError] = useState('');
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  // Choosing a known city moves the pin onto it.
+  const matched = findCity(cities, form.city);
+  const cityPoint = matched?.lat != null ? { lat: matched.lat, lng: matched.lng } : null;
+  const chooseCity = (name) => {
+    setForm((f) => ({ ...f, city: name }));
+    const c = findCity(cities, name);
+    if (c?.lat != null) setPoint({ lat: c.lat, lng: c.lng });
+    else if (!name) setPoint(null);
+  };
+  const guide = cities.filter((c) => c.guide).sort((a, b) => a.name.localeCompare(b.name));
+  const mine = cities.filter((c) => !c.guide).sort((a, b) => a.name.localeCompare(b.name));
   const addFiles = (list) => {
     const picked = Array.from(list); // copy now: the input's FileList is cleared right after
     setFiles((fs) => [...fs, ...picked]);
@@ -67,7 +88,39 @@ export default function EntryForm({ country, entry, defaultCategory, defaultCity
       <div className="row">
         <label>
           City / place
-          <input value={form.city} onChange={set('city')} placeholder="e.g. Berlin" />
+          {cities.length > 0 && (
+            <select
+              value={typing ? OTHER : matched?.name ?? form.city}
+              onChange={(e) => {
+                const v = e.target.value;
+                setTyping(v === OTHER);
+                chooseCity(v === OTHER ? '' : v);
+              }}
+            >
+              <option value="">Whole country (no city)</option>
+              {guide.length > 0 && (
+                <optgroup label="City guide">
+                  {guide.map((c) => (
+                    <option key={c.name} value={c.name}>{c.name}{c.region && c.region !== c.name ? ` · ${c.region}` : ''}</option>
+                  ))}
+                </optgroup>
+              )}
+              {mine.length > 0 && (
+                <optgroup label="Your places">
+                  {mine.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+                </optgroup>
+              )}
+              <option value={OTHER}>Other place…</option>
+            </select>
+          )}
+          {(typing || cities.length === 0) && (
+            <input
+              value={form.city}
+              onChange={(e) => chooseCity(e.target.value)}
+              placeholder="Type the place name"
+              autoFocus={typing}
+            />
+          )}
         </label>
         <label>
           Date
@@ -97,6 +150,17 @@ export default function EntryForm({ country, entry, defaultCategory, defaultCity
         </button>
         {point && <button type="button" className="btn ghost" onClick={() => setPoint(null)}>Clear</button>}
       </div>
+      {cityPoint && !near(point, cityPoint) && (
+        <p className="pin-warn">
+          {point ? `The pin isn't on ${matched.name}.` : `No pin yet.`}{' '}
+          <button type="button" className="btn ghost" onClick={() => setPoint(cityPoint)}>
+            Put pin on {matched.name}
+          </button>
+        </p>
+      )}
+      {!cityPoint && form.city && !point && (
+        <p className="muted small">Tip: use Pick to place {form.city} on the globe.</p>
+      )}
 
       <div
         className={dragging ? 'dropzone over' : 'dropzone'}

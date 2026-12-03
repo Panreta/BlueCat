@@ -132,14 +132,16 @@ button, input, textarea { font: inherit; color: inherit; }
 .entry-form { display: flex; flex-direction: column; gap: 12px; }
 .entry-form h3 { margin: 0; }
 .entry-form label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
-.entry-form input:not([type='radio']):not([type='file']), .entry-form textarea {
+.entry-form input:not([type='radio']):not([type='file']), .entry-form textarea, .entry-form select {
   padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.3);
   outline: none; color: var(--text); font-size: 14px;
 }
 .entry-form input:focus, .entry-form textarea:focus { border-color: var(--accent); }
 .entry-form textarea { resize: vertical; line-height: 1.5; }
 .entry-form input[type='date'] { color-scheme: dark; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; }
+.row > label { min-width: 0; }
+.row input, .row select { width: 100%; min-width: 0; }
 .cat-picker { display: flex; flex-wrap: wrap; gap: 6px; }
 .cat-picker label {
   flex-direction: row; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
@@ -259,3 +261,9 @@ button, input, textarea { font: inherit; color: inherit; }
 .swatch.notes { background: rgba(150, 130, 255, 0.7); }
 .swatch.city { width: 9px; height: 9px; border-radius: 50%; background: rgba(235, 240, 250, 0.85); }
 @media (max-width: 760px) { .legend { display: none; } }
+
+.entry-form select { color-scheme: dark; cursor: pointer; }
+.entry-form label > select + input { margin-top: 6px; }
+.pin-warn {
+  margin: -4px 0 0; font-size: 13px; color: var(--accent-2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
